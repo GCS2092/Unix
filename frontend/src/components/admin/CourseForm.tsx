@@ -13,6 +13,11 @@ import CourseGalleryField from "./CourseGalleryField"
 import { field, panel } from "./PageHeader"
 
 const nz = (s: string) => (s.trim() === "" ? null : s)
+const toLocalInput = (iso?: string | null) => {
+  if (!iso) return ""
+  const d = new Date(iso)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
 const LAST = 4
 
 function Stepper({ step, labels, onGo, canGo }: { step: number; labels: string[]; onGo: (n: number) => void; canGo: (n: number) => boolean }) {
@@ -100,6 +105,9 @@ export default function CourseForm({ course, canAssign, onDone }: { course: Admi
   const [depositValue, setDepositValue] = useState(String(course?.deposit_value ?? 0))
   const [balanceDays, setBalanceDays] = useState(course?.balance_due_days ? String(course.balance_due_days) : "")
   const [accessPolicy, setAccessPolicy] = useState<"always" | "deposit" | "settled">(course?.access_policy ?? "always")
+  const [endsAt, setEndsAt] = useState(toLocalInput(course?.ends_at))
+  const [endOverride, setEndOverride] = useState<"" | "ended" | "open">(course?.end_override ?? "")
+  const [postEndAccess, setPostEndAccess] = useState<"full" | "theory" | "practice" | "none">(course?.post_end_access ?? "full")
 
   const productOptions = useQuery({
     queryKey: ["admin-product-options"],
@@ -223,6 +231,9 @@ export default function CourseForm({ course, canAssign, onDone }: { course: Admi
       deposit_value: depositType === "none" ? 0 : Number(depositValue || 0),
       balance_due_days: balanceDays.trim() === "" ? null : Number(balanceDays),
       access_policy: accessPolicy,
+      ends_at: endsAt ? new Date(endsAt).toISOString() : null,
+      end_override: endOverride === "" ? null : endOverride,
+      post_end_access: postEndAccess,
       level: level === "" ? null : (level as "beginner" | "intermediate" | "advanced"),
       stream_video_id: video.trim() === "" ? null : video.trim(),
       livekit_room: room.trim() === "" ? null : room.trim(),
@@ -412,6 +423,34 @@ export default function CourseForm({ course, canAssign, onDone }: { course: Admi
                 </span>
               </label>
             )}
+
+            <fieldset className="space-y-4 rounded-xl border border-line p-4">
+              <legend className="px-2 text-sm font-bold">Fin de formation</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-medium">
+                  Date de fin prévue (optionnel)
+                  <input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className={field} />
+                </label>
+                <label className="block text-sm font-medium">
+                  État de fin
+                  <select value={endOverride} onChange={(e) => setEndOverride(e.target.value as "" | "ended" | "open")} className={field}>
+                    <option value="">Automatique (selon la date)</option>
+                    <option value="ended">Forcer la fin maintenant</option>
+                    <option value="open">Garder ouverte après la date</option>
+                  </select>
+                </label>
+                <label className="block text-sm font-medium sm:col-span-2">
+                  Accès après la fin
+                  <select value={postEndAccess} onChange={(e) => setPostEndAccess(e.target.value as "full" | "theory" | "practice" | "none")} className={field}>
+                    <option value="full">Accès complet conservé</option>
+                    <option value="theory">Théorie seulement (vidéo / examen)</option>
+                    <option value="practice">Pratique seulement (direct / réunions)</option>
+                    <option value="none">Aucun accès après la fin</option>
+                  </select>
+                  <span className="mt-1 block text-xs font-normal text-muted">Utile pour les formations 100 % pratiques ou moitié théorie / moitié pratique : le formateur choisit ce qui reste accessible.</span>
+                </label>
+              </div>
+            </fieldset>
 
             <label className="flex min-h-[56px] cursor-pointer items-center justify-between gap-4 rounded-xl border border-line bg-page px-4 py-3 text-sm">
               <span>

@@ -472,11 +472,11 @@ export default function AdminRequestsPage() {
       )}
 
       {rows.length > 0 && (
-        <ul data-tour="rq-list" className="divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-card">
+        <ul data-tour="rq-list" className="grid gap-3 sm:grid-cols-2">
           {rows.map((r) => (
-            <li key={r.id}>
+            <li key={r.id} className="rounded-card border border-line bg-surface p-3 shadow-card">
               <button type="button" onClick={() => setOpenId(r.id)}
-                className="flex w-full flex-wrap items-start justify-between gap-3 py-3 text-left sm:flex-nowrap">
+                className="flex w-full flex-wrap items-start justify-between gap-3 text-left sm:flex-nowrap">
                 <span className="flex min-w-0 items-start gap-3">
                   <Avatar name={r.user_name ?? "?"} />
                   <span className="min-w-0">

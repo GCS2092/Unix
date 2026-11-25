@@ -29,6 +29,13 @@ class LiveKitController extends Controller
             }
         }
 
+        if (! $request->user()->is_admin && $course->isEnded() && ! $course->allowsAfterEnd('practice')) {
+            return response()->json([
+                'message' => 'Cette formation est terminée.',
+                'code' => 'course_ended',
+            ], 403);
+        }
+
         if ($course->livekit_room === null || $course->livekit_room === '') {
             return response()->json([
                 'message' => 'Aucune session en direct n\'est configurée pour cette formation.',

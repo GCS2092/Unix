@@ -62,7 +62,14 @@
       "add": { "title": "New product", "text": "Opens the form: FR/EN names and descriptions, price, main photo. Extra images are added after saving." },
       "list": { "title": "The list", "text": "Each product with its price, stock and Published or Draft status." },
       "edit": { "title": "Actions", "text": "Edit, Publish or Hide, Delete. Stock is changed from the Stock page." },
-      "form": { "title": "Product form", "text": "Leave English empty to show the French version. Tick 'Published' to make the product visible in the shop." }
+      "form": { "title": "Product form", "text": "Leave English empty to show the French version. Tick 'Published' to make the product visible in the shop." },
+      "suppliers": { "title": "Product suppliers", "text": "On the Details step: link this product to its suppliers with reference, purchase price, lead time and primary supplier. Manage the full list from the Suppliers page." }
+    },
+    "admin_shop_suppliers": {
+      "intro": { "title": "Suppliers", "text": "Your sources of supply: who provides what, at what price and lead time." },
+      "add": { "title": "New supplier", "text": "Create a supplier record: name, contact, email, phone, address and notes. It then becomes available in every product form." },
+      "cards": { "title": "The cards", "text": "Each card summarizes a supplier and its contact details. Open 'Products' to see what it supplies (reference, purchase price, lead time), and edit or delete from the icons." },
+      "link": { "title": "Linking to products", "text": "Linking is done from the product form: Details step → Suppliers. The 'primary' supplier is the reference for restocking, which stays traced in the stock journal." }
     },
     "admin_shop_stock": {
       "intro": { "title": "Stock management", "text": "Track levels, fix gaps and keep the history of every movement." },

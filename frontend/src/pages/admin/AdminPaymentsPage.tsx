@@ -473,8 +473,8 @@ export default function AdminPaymentsPage() {
 
       {rows.length > 0 && (
         <>
-          {/* Mobile et tablette : cartes */}
-          <ul data-tour="pay-list" className="grid gap-3 md:grid-cols-2 2xl:hidden">
+          {/* Cartes */}
+          <ul data-tour="pay-list" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {rows.map((r) => (
               <li key={r.id} className="min-w-0 rounded-card border border-line bg-surface p-3.5 shadow-card">
                 <div className="flex items-start justify-between gap-3">
@@ -492,39 +492,6 @@ export default function AdminPaymentsPage() {
             ))}
           </ul>
 
-          {/* Grand écran : tableau */}
-          <div data-tour="pay-list" className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-card 2xl:block">
-            <table className="w-full min-w-[980px] text-left text-sm">
-              <thead className="border-b border-line bg-page text-xs uppercase tracking-wide text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Commande</th>
-                  <th className="px-4 py-3 font-semibold">Client</th>
-                  <th className="px-4 py-3 text-right font-semibold">Montant</th>
-                  <th className="px-4 py-3 font-semibold">Statut</th>
-                  <th className="px-4 py-3 font-semibold">Paiement</th>
-                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {rows.map((r) => (
-                  <tr key={r.id} className="align-top transition hover:bg-page/60">
-                    <td className="whitespace-nowrap px-4 py-3">
-                      <p className="font-semibold">#{r.id}</p>
-                      <p className="text-xs text-muted">{fmtDate(r.created_at)}</p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="max-w-[22ch] truncate font-medium">{r.customer ?? "Client invité"}</p>
-                      <p className="text-xs text-muted">{r.phone ?? r.email ?? ""}</p>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right font-bold">{formatPrice(r.total, r.currency)}</td>
-                    <td className="px-4 py-3"><StatusPill r={r} /></td>
-                    <td className="max-w-[34ch] px-4 py-3"><PaymentInfo r={r} /></td>
-                    <td className="px-4 py-3"><div className="flex justify-end"><RowActions r={r} a={actions} /></div></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </>
       )}
 

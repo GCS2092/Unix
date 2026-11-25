@@ -118,8 +118,9 @@ class StockService
         StockMovementReason $reason,
         ?User $admin = null,
         ?string $note = null,
+        ?\App\Models\Supplier $supplier = null,
     ): StockMovement {
-        return DB::transaction(function () use ($product, $delta, $reason, $admin, $note): StockMovement {
+        return DB::transaction(function () use ($product, $delta, $reason, $admin, $note, $supplier): StockMovement {
             $locked = Product::query()->without('images')->lockForUpdate()->findOrFail($product->id);
 
             $this->refuseBundle($locked);
@@ -130,7 +131,7 @@ class StockService
                 ]);
             }
 
-            return $this->move($locked, $delta, $reason, null, $admin, $note);
+            return $this->move($locked, $delta, $reason, null, $admin, $note, $supplier);
         });
     }
 
@@ -141,13 +142,14 @@ class StockService
         StockMovementReason $reason,
         ?User $admin = null,
         ?string $note = null,
+        ?\App\Models\Supplier $supplier = null,
     ): StockMovement {
-        return DB::transaction(function () use ($product, $newStock, $reason, $admin, $note): StockMovement {
+        return DB::transaction(function () use ($product, $newStock, $reason, $admin, $note, $supplier): StockMovement {
             $locked = Product::query()->without('images')->lockForUpdate()->findOrFail($product->id);
 
             $this->refuseBundle($locked);
 
-            return $this->move($locked, $newStock - $locked->stock, $reason, null, $admin, $note);
+            return $this->move($locked, $newStock - $locked->stock, $reason, null, $admin, $note, $supplier);
         });
     }
 
@@ -167,8 +169,9 @@ class StockService
         ?Order $order = null,
         ?User $admin = null,
         ?string $note = null,
+        ?\App\Models\Supplier $supplier = null,
     ): StockMovement {
-        $movement = $this->moveRaw($product, $delta, $reason, $order, $admin, $note);
+        $movement = $this->moveRaw($product, $delta, $reason, $order, $admin, $note, $supplier);
 
         // Action manuelle d'un admin : tracée aussi dans le journal d'activité.
         if ($order === null && $admin !== null) {
@@ -177,6 +180,7 @@ class StockService
                 'quantity_change' => $delta,
                 'stock_after' => $movement->stock_after,
                 'note' => $note,
+                'supplier' => $supplier?->name,
             ]);
         }
 
@@ -190,6 +194,7 @@ class StockService
         ?Order $order = null,
         ?User $admin = null,
         ?string $note = null,
+        ?\App\Models\Supplier $supplier = null,
     ): StockMovement {
         $product->stock = $product->stock + $delta;
         $product->save();
@@ -197,6 +202,7 @@ class StockService
         return StockMovement::query()->create([
             'product_id' => $product->id,
             'order_id' => $order?->id,
+            'supplier_id' => $supplier?->id,
             'user_id' => $admin?->id,
             'quantity_change' => $delta,
             'stock_after' => $product->stock,

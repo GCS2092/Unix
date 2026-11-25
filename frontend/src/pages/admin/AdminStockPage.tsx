@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { adminApi } from "../../api/admin"
+import { suppliersApi } from "../../api/suppliers"
 import type { StockFilter, StockMeta, StockReason, StockRow, StockSort } from "../../api/admin"
 import { formatPrice } from "../../lib/format"
 import { toast } from "../../stores/toastStore"
@@ -71,7 +72,9 @@ function AdjustDrawer({ row, onClose, onDone }: { row: StockRow; onClose: () => 
   const [reason, setReason] = useState<StockReason>("restock")
   const [qty, setQty] = useState("")
   const [note, setNote] = useState("")
+  const [supplierId, setSupplierId] = useState("")
   const [error, setError] = useState("")
+  const suppliers = useQuery({ queryKey: ["admin-suppliers"], queryFn: suppliersApi.list, staleTime: 60_000, enabled: reason === "restock" })
 
   const n = Number(qty)
   const valid = qty.trim() !== "" && Number.isInteger(n)
@@ -79,7 +82,7 @@ function AdjustDrawer({ row, onClose, onDone }: { row: StockRow; onClose: () => 
   const delta = after === null ? null : after - row.stock
 
   const save = useMutation({
-    mutationFn: () => adminApi.adjustStock(row.slug, { reason, quantity: n, note: note.trim() || undefined }),
+    mutationFn: () => adminApi.adjustStock(row.slug, { reason, quantity: n, note: note.trim() || undefined, supplier_id: reason === "restock" && supplierId !== "" ? Number(supplierId) : undefined }),
     onSuccess: async () => {
       await onDone()
       toast.success(`Stock de « ${row.name} » mis à jour.`)
@@ -154,6 +157,18 @@ function AdjustDrawer({ row, onClose, onDone }: { row: StockRow; onClose: () => 
               </button>
             ))}
           </div>
+        )}
+
+        {reason === "restock" && (
+          <label className={labelClass}>
+            Fournisseur (facultatif)
+            <select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className={`${inputClass} mt-1`}>
+              <option value="">— Aucun —</option>
+              {(suppliers.data ?? []).filter((s) => s.is_active || String(s.id) === supplierId).map((s) => (
+                <option key={s.id} value={s.id}>{s.name}{s.is_active ? "" : " (inactif)"}</option>
+              ))}
+            </select>
+          </label>
         )}
 
         <label className={labelClass}>
@@ -546,6 +561,7 @@ export default function AdminStockPage() {
                     <p className="mt-1 text-xs text-muted">
                       Stock après : <span className="font-semibold text-ink">{m.stock_after}</span>
                       {m.admin && ` · ${m.admin}`}
+                      {m.supplier && ` · ${m.supplier}`}
                       {m.note && ` · ${m.note}`}
                     </p>
                   </li>
@@ -577,6 +593,7 @@ export default function AdminStockPage() {
                         <td className="px-4 py-3 text-muted">
                           {m.admin && <span>{m.admin} </span>}
                           {m.order_id && <Link to={`/admin/boutique/commandes?q=${m.order_id}`} className="font-semibold text-primary hover:underline">#{m.order_id} </Link>}
+                          {m.supplier && <span className="font-semibold">{m.supplier} </span>}
                           {m.note}
                         </td>
                       </tr>

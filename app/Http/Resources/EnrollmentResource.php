@@ -18,6 +18,8 @@ class EnrollmentResource extends JsonResource
             'id' => $this->id,
             'progress' => $this->progress,
             'completed_at' => $this->completed_at,
+            'hidden_at' => $this->hidden_at,
+            'is_hidden' => $this->hidden_at !== null,
             'exam_required' => $this->examRequired(),
             'exam_passed' => $this->examPassed(),
             'payment' => $this->payment_tracked ? \App\Services\EnrollmentBalance::summary($this->resource) : null,

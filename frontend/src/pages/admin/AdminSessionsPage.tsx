@@ -32,6 +32,7 @@ export default function AdminSessionsPage() {
   const [courseId, setCourseId] = useState<number | null>(null)
   const [title, setTitle] = useState("")
   const [when, setWhen] = useState("")
+  const [endsAt, setEndsAt] = useState("")
   const [note, setNote] = useState("")
   const [notify, setNotify] = useState(true)
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -59,6 +60,7 @@ export default function AdminSessionsPage() {
         course_id: current as number,
         title: title.trim() || undefined,
         starts_at: new Date(when).toISOString(),
+        ends_at: endsAt ? new Date(endsAt).toISOString() : null,
         note: note.trim() || undefined,
         notify,
       }),
@@ -68,19 +70,20 @@ export default function AdminSessionsPage() {
           ? t("px.ses.planned_notified", { n: res.data.data.notified, defaultValue: "Séance planifiée. {{n}} personne(s) prévenue(s)." })
           : t("px.ses.planned", { defaultValue: "Séance planifiée." }),
       )
-      setTitle(""); setWhen(""); setNote("")
+      setTitle(""); setWhen(""); setEndsAt(""); setNote("")
       void qc.invalidateQueries({ queryKey: ["admin-sessions"] })
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   })
 
-  const resetForm = () => { setEditingId(null); setTitle(""); setWhen(""); setNote("") }
+  const resetForm = () => { setEditingId(null); setTitle(""); setWhen(""); setEndsAt(""); setNote("") }
 
   const update = useMutation({
     mutationFn: () =>
       sessionsApi.update(editingId as number, {
         title: title.trim() || null,
         starts_at: new Date(when).toISOString(),
+        ends_at: endsAt ? new Date(endsAt).toISOString() : null,
         note: note.trim() || null,
         notify,
       }),
@@ -110,6 +113,7 @@ export default function AdminSessionsPage() {
     setCourseId(s.course_id)
     setTitle(s.title ?? "")
     setWhen(toLocalInput(s.starts_at))
+    setEndsAt(s.ends_at ? toLocalInput(s.ends_at) : "")
     setNote(s.note ?? "")
     setNotify(true)
     document.querySelector('[data-tour="se-form"]')?.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -162,6 +166,10 @@ export default function AdminSessionsPage() {
               <label htmlFor="ses-when" className="block text-sm font-medium">{t("px.ses.when", { defaultValue: "Date et heure" })}</label>
               <input id="ses-when" data-tour="se-when" type="datetime-local" required min={editingId === null ? minLocal() : undefined} value={when} onChange={(e) => setWhen(e.target.value)} className={field} />
             </div>
+            <div>
+              <label htmlFor="ses-ends" className="block text-sm font-medium">{t("px.ses.ends", { defaultValue: "Heure de fin (optionnel)" })}</label>
+              <input id="ses-ends" type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className={field} />
+            </div>
           </div>
           <div>
             <label htmlFor="ses-title" className="block text-sm font-medium">{t("px.ses.title_opt", { defaultValue: "Titre (optionnel)" })}</label>
@@ -203,17 +211,20 @@ export default function AdminSessionsPage() {
               {day}
               {day === today && <Pill tone="warn" dot>{t("px.ses.today", { defaultValue: "Aujourd'hui" })}</Pill>}
             </p>
-            <ul className="stagger space-y-2.5">
+            <ul className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {list.map((s) => (
                 <li key={s.id} className={`${panel} flex flex-wrap items-start justify-between gap-3 border-l-4 border-l-primary/70 !py-3.5 transition hover:shadow-card-lg`}>
                   <div className="flex min-w-0 flex-1 basis-[15rem] gap-3">
                     <span className="mt-0.5 h-fit shrink-0 rounded-xl bg-primary px-3 py-1.5 text-sm font-bold tabular-nums text-white shadow-sm">
                       {new Date(s.starts_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+                      {s.ends_at ? ` → ${new Date(s.ends_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}` : ""}
                     </span>
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-2 font-bold">
                         {s.title || s.course_title}
                         {s.id === firstId && <Pill tone="info" dot>{t("px.ses.next_badge", { defaultValue: "Prochaine" })}</Pill>}
+                        {s.status === "finished" && <Pill tone="neutral" dot>{t("px.ses.ended", { defaultValue: "Terminée" })}</Pill>}
+                        {s.status === "ongoing" && <Pill tone="warn" dot>{t("px.ses.ongoing", { defaultValue: "En cours" })}</Pill>}
                       </p>
                       {s.title && <p className="text-sm text-muted">{s.course_title}</p>}
                       {s.note && <p className="mt-2 rounded-lg bg-page px-3 py-2 text-sm">{s.note}</p>}

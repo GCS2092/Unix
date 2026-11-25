@@ -55,6 +55,7 @@ class StockController extends Controller
             ->with([
                 'product' => fn ($q) => $q->without('images')->select('id', 'name', 'slug'),
                 'user:id,name',
+                'supplier:id,name',
             ])
             ->when(in_array($reason, $reasons, true), fn ($q) => $q->where('reason', $reason))
             ->when($productId > 0, fn ($q) => $q->where('product_id', $productId))
@@ -71,6 +72,7 @@ class StockController extends Controller
                 'stock_after' => $m->stock_after,
                 'note' => $m->note,
                 'admin' => $m->user?->name,
+                'supplier' => $m->supplier?->name,
                 'order_id' => $m->order_id,
                 'product' => $m->product ? ['id' => $m->product->id, 'name' => $m->product->name, 'slug' => $m->product->slug] : null,
                 'created_at' => $m->created_at?->toIso8601String(),

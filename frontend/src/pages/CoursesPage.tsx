@@ -130,6 +130,9 @@ export default function CoursesPage() {
                     {enrollmentId && (
                       <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{t("learn.enrolled")}</span>
                     )}
+                    {c.is_ended && (
+                      <span className="shrink-0 rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger">{t("px.crs.ended", { defaultValue: "Terminée" })}</span>
+                    )}
                     {!enrollmentId && pending && (
                       <span className="shrink-0 rounded-full bg-accent/20 px-2.5 py-1 text-xs font-semibold text-ink">
                         {t("px.req.pending", { defaultValue: "En attente" })}

@@ -55,6 +55,7 @@ const VerifyCertificatePage = lazy(() => import("./pages/VerifyCertificatePage")
 const AdminQuizPage = lazy(() => import("./pages/admin/AdminQuizPage"))
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"))
 const AdminProductsPage = lazy(() => import("./pages/admin/AdminProductsPage"))
+const AdminSuppliersPage = lazy(() => import("./pages/admin/AdminSuppliersPage"))
 const AdminStockPage = lazy(() => import("./pages/admin/AdminStockPage"))
 const AdminTransferPage = lazy(() => import("./pages/admin/AdminTransferPage"))
 const AdminPaymentsPage = lazy(() => import("./pages/admin/AdminPaymentsPage"))
@@ -225,6 +226,7 @@ export default function App() {
           <Route path="tableau-de-bord" element={<AdminDashboardPage />} />
           <Route path="apercu" element={<AdminOverviewPage />} />
           <Route path="produits" element={<AdminProductsPage />} />
+          <Route path="fournisseurs" element={<AdminSuppliersPage />} />
           <Route path="stock" element={<AdminStockPage />} />
           <Route path="donnees" element={<AdminTransferPage space="shop" />} />
           <Route path="paiements" element={<AdminPaymentsPage />} />

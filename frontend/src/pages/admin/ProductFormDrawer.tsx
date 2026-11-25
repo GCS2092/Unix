@@ -12,6 +12,7 @@ import { Drawer, Section, Svg, Switch } from "../../components/admin/ui"
 import { inputClass, labelClass } from "../../components/admin/adminStyles"
 import AdminAccessoriesPanel from "./AdminAccessoriesPanel"
 import AdminBundlePanel from "./AdminBundlePanel"
+import AdminSupplierPanel from "./AdminSupplierPanel"
 import { prepareImage } from "../../lib/imageCompress"
 import { bundlesApi } from "../../api/bundles"
 import { accessoriesApi } from "../../api/accessories"
@@ -75,6 +76,19 @@ function LangTabs({ lang, setLang }: { lang: "fr" | "en"; setLang: (l: "fr" | "e
       ))}
     </div>
   )
+}
+
+/** Google Translate public, appele depuis le navigateur (aucune cle requise). */
+async function googleTranslateClient(text: string): Promise<string> {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=en&dt=t&q=${encodeURIComponent(text)}`
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`traduction ${res.status}`)
+  const data = (await res.json()) as unknown
+  const segs = (data as [unknown])[0]
+  if (!Array.isArray(segs)) return ""
+  return segs
+    .map((s) => (Array.isArray(s) && typeof s[0] === "string" ? s[0] : ""))
+    .join("")
 }
 
 function PublishWarning({ product, kind, published, onFix }: { product: Product; kind: string; published: boolean; onFix: () => void }) {
@@ -141,6 +155,61 @@ export default function ProductFormDrawer({ product: productProp, onClose }: { p
   const [gallery, setGallery] = useState<{ id: number; url: string }[]>(product?.gallery ?? [])
   const [galleryBusy, setGalleryBusy] = useState(false)
   const [galleryError, setGalleryError] = useState<string | null>(null)
+  const [translating, setTranslating] = useState(false)
+
+  /** Remplit les champs anglais a partir du francais via l'IA (meme cle que le mapping d'import). */
+  async function translateFields(keys: ("name" | "description" | "specs" | "delivery_info")[]) {
+    const src: Record<string, string> = {}
+    if (keys.includes("name") && name.trim() !== "") src.name = name
+    if (keys.includes("description") && description.trim() !== "") src.description = description
+    if (keys.includes("specs") && specs.trim() !== "") src.specs = specs
+    if (keys.includes("delivery_info") && delivery.trim() !== "") src.delivery_info = delivery
+    if (Object.keys(src).length === 0) {
+      setError("Renseigne d'abord le texte en français à traduire.")
+      return
+    }
+    setTranslating(true)
+    setError(null)
+    try {
+      const res = await adminApi.translateProduct(src)
+      const d = res.data.data
+      if (d.name_en !== undefined) setNameEn(d.name_en)
+      if (d.description_en !== undefined) setDescriptionEn(d.description_en)
+      if (d.specs_en !== undefined) setSpecsEn(d.specs_en)
+      if (d.delivery_info_en !== undefined) setDeliveryEn(d.delivery_info_en)
+      toast.success("Traduction anglaise générée — relis-la avant d'enregistrer.")
+    } catch (e) {
+      // Repli sans cle : Google Translate appele directement depuis le navigateur
+      // (le serveur peut etre bloque en 429 la ou le poste de l'admin ne l'est pas).
+      try {
+        const entries = await Promise.all(
+          Object.entries(src).map(async ([k, v]) => [`${k}_en`, await googleTranslateClient(v)] as const),
+        )
+        const d = Object.fromEntries(entries)
+        if (d.name_en) setNameEn(d.name_en)
+        if (d.description_en) setDescriptionEn(d.description_en)
+        if (d.specs_en) setSpecsEn(d.specs_en)
+        if (d.delivery_info_en) setDeliveryEn(d.delivery_info_en)
+        toast.success("Traduction anglaise générée — relis-la avant d'enregistrer.")
+      } catch {
+        setError(getErrorMessage(e))
+      }
+    } finally {
+      setTranslating(false)
+    }
+  }
+
+  const translateBtn = (keys: ("name" | "description" | "specs" | "delivery_info")[], hasFr: boolean) => (
+    <button
+      type="button"
+      onClick={() => void translateFields(keys)}
+      disabled={translating || !hasFr}
+      title="Remplit les champs anglais à partir du français (IA)"
+      className="mb-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-primary transition hover:border-primary/50 hover:bg-primary/5 disabled:opacity-50"
+    >
+      {translating ? "Traduction en cours…" : "✨ Traduire en anglais depuis le français"}
+    </button>
+  )
 
   const labels = [
     t("admin.step_info", { defaultValue: "Infos" }),
@@ -273,12 +342,18 @@ export default function ProductFormDrawer({ product: productProp, onClose }: { p
         setError(`Image non envoyée : ${imageError} Le produit est bien enregistré, tu peux réessayer ici.`)
         return
       }
-      if (isNew && (kind === "device" || kind === "bundle")) {
+      if (isNew) {
         setCreated(saved)
         setFile(null)
         setRemoveImage(false)
         setGallery(saved.gallery ?? [])
-        toast.success(kind === "device" ? "Produit créé. Ajoute maintenant ses accessoires." : "Produit créé. Compose maintenant le pack.")
+        toast.success(
+          kind === "device"
+            ? "Produit créé. Ajoute maintenant ses accessoires et ses fournisseurs."
+            : kind === "bundle"
+              ? "Produit créé. Compose le pack et ajoute ses fournisseurs."
+              : "Produit créé. Ajoute maintenant ses fournisseurs.",
+        )
         go(1)
         return
       }
@@ -431,6 +506,7 @@ export default function ProductFormDrawer({ product: productProp, onClose }: { p
                 <span className="mt-1 block text-xs text-muted">Un accessoire (trépied, batterie, prisme…) peut être lié à plusieurs appareils.</span>
               </div>
               <LangTabs lang={lang} setLang={setLang} />
+              {translateBtn(["name", "description"], name.trim() !== "" || description.trim() !== "")}
               {lang === "fr" ? (
                 <>
                   <label className={labelClass}>
@@ -454,6 +530,7 @@ export default function ProductFormDrawer({ product: productProp, onClose }: { p
           {step === 1 && (
             <Section title={lang === "fr" ? "Caractéristiques et livraison" : "Specifications and delivery"}>
               <LangTabs lang={lang} setLang={setLang} />
+              {translateBtn(["specs", "delivery_info"], specs.trim() !== "" || delivery.trim() !== "")}
               {lang === "fr" ? (
                 <>
                   <label className={labelClass}>
@@ -495,6 +572,13 @@ export default function ProductFormDrawer({ product: productProp, onClose }: { p
             <p className="rounded-lg bg-primary/5 px-3 py-2 text-xs text-muted">
               Après « Créer le produit », cette étape s'ouvrira automatiquement pour composer le pack.
             </p>
+          )}
+          {step === 1 && editing && product && (
+            <div data-tour="pr-suppliers">
+              <Section title="Fournisseurs (facultatif)" hint="D'où vient ce produit : référence, prix d'achat et délai. Le fournisseur « principal » est celui utilisé par défaut. Tu peux laisser vide.">
+                <AdminSupplierPanel product={product} />
+              </Section>
+            </div>
           )}
           {step === 2 && (
             <Section title={t("admin.section_price", { defaultValue: "Prix et stock" })}>

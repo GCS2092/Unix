@@ -11,6 +11,10 @@ export interface Course {
   livekit_room?: string | null
   has_live?: boolean
   has_quiz?: boolean
+  ends_at?: string | null
+  end_override?: "ended" | "open" | null
+  post_end_access?: "full" | "theory" | "practice" | "none"
+  is_ended?: boolean
   image_url?: string | null
   images?: string[]
   gallery?: { id: number; url: string }[]
@@ -35,6 +39,8 @@ export interface Enrollment {
   id: number
   progress: number
   completed_at: string | null
+  hidden_at?: string | null
+  is_hidden?: boolean
   exam_required?: boolean
   exam_passed?: boolean
   course?: Course
@@ -52,7 +58,9 @@ export interface Playback {
 export const coursesApi = {
   catalog: () => apiClient.get<ApiCollection<Course>>("/catalog/courses", { params: { per_page: 100 } }),
   bySlug: (slug: string) => apiClient.get<ApiResource<Course>>(`/catalog/courses/${encodeURIComponent(slug)}`),
-  mine: () => apiClient.get<{ data: Enrollment[] }>("/enrollments"),
+  mine: (archived = false) => apiClient.get<{ data: Enrollment[] }>("/enrollments", { params: archived ? { archived: 1 } : {} }),
+  hide: (id: number) => apiClient.post(`/enrollments/${id}/hide`),
+  unhide: (id: number) => apiClient.post(`/enrollments/${id}/unhide`),
   show: (id: number) => apiClient.get<ApiResource<Enrollment>>(`/enrollments/${id}`),
   playback: (slug: string) =>
     apiClient.get<{ data: { course_id: number; playback: Playback } }>(`/courses/${slug}/playback`),

@@ -6,6 +6,7 @@ use Database\Factories\EnrollmentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
@@ -45,6 +46,7 @@ class Enrollment extends Model
         'course_id',
         'progress',
         'completed_at',
+        'hidden_at',
         'watch_seconds',
         'last_heartbeat_at',
         'bonus_attempts',
@@ -57,6 +59,7 @@ class Enrollment extends Model
     {
         return [
             'completed_at' => 'datetime',
+            'hidden_at' => 'datetime',
             'last_heartbeat_at' => 'datetime',
         ];
     }
@@ -74,6 +77,11 @@ class Enrollment extends Model
     public function certificate(): HasOne
     {
         return $this->hasOne(Certificate::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(EnrollmentPayment::class);
     }
 
     /** @var array{required: bool, passed: bool}|null */

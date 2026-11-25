@@ -73,7 +73,11 @@ class CourseController extends Controller
             'duration_seconds' => ['nullable', 'integer', 'min:1', 'max:86400'],
             'level' => ['sometimes', 'nullable', 'in:beginner,intermediate,advanced'],
             'is_published' => ['sometimes', 'boolean'],
-            'instructor_id' => ['sometimes', 'nullable', Rule::exists('users', 'id')->where('is_admin', true)->where('admin_scope', 'instructor')],
+            'ends_at' => ['sometimes', 'nullable', 'date'],
+            'end_override' => ['sometimes', 'nullable', 'in:ended,open'],
+            'post_end_access' => ['sometimes', 'in:full,theory,practice,none'],
+            'instructor_id' => ['sometimes', 'nullable', Rule::exists('users', 'id')->where('is_admin', true)->where('admin_scope', 'instructor')],
+
             'product_id' => ['sometimes', 'nullable', 'integer', 'exists:products,id'],
         ]);
 
@@ -145,7 +149,11 @@ class CourseController extends Controller
             'duration_seconds' => ['nullable', 'integer', 'min:1', 'max:86400'],
             'level' => ['sometimes', 'nullable', 'in:beginner,intermediate,advanced'],
             'is_published' => ['sometimes', 'boolean'],
-            'instructor_id' => ['sometimes', 'nullable', Rule::exists('users', 'id')->where('is_admin', true)->where('admin_scope', 'instructor')],
+            'ends_at' => ['sometimes', 'nullable', 'date'],
+            'end_override' => ['sometimes', 'nullable', 'in:ended,open'],
+            'post_end_access' => ['sometimes', 'in:full,theory,practice,none'],
+            'instructor_id' => ['sometimes', 'nullable', Rule::exists('users', 'id')->where('is_admin', true)->where('admin_scope', 'instructor')],
+
             'product_id' => ['sometimes', 'nullable', 'integer', 'exists:products,id'],
         ]);
 
@@ -229,6 +237,9 @@ class CourseController extends Controller
             'level' => $course->level,
             'instructor_id' => $request->user()->isInstructorOnly() ? $request->user()->id : $course->instructor_id,
             'is_published' => false,
+            'ends_at' => null,
+            'end_override' => null,
+            'post_end_access' => $course->post_end_access,
         ]);
 
         $activity->log($request->user(), 'course.duplicated', $copy, ['source_id' => $course->id]);

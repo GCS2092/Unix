@@ -62,7 +62,14 @@
       "add": { "title": "Nouveau produit", "text": "Ouvre le formulaire : noms et descriptions FR/EN, prix, photo principale. Les images supplémentaires s'ajoutent après l'enregistrement." },
       "list": { "title": "La liste", "text": "Chaque produit avec son prix, son stock et son statut Publié ou Brouillon." },
       "edit": { "title": "Actions", "text": "Modifier, Publier ou Masquer, Supprimer. Le stock se modifie depuis la page Stock." },
-      "form": { "title": "Formulaire produit", "text": "Laissez l'anglais vide pour afficher la version française. Cochez « Publié » pour rendre le produit visible dans la boutique." }
+      "form": { "title": "Formulaire produit", "text": "Laissez l'anglais vide pour afficher la version française. Cochez « Publié » pour rendre le produit visible dans la boutique." },
+      "suppliers": { "title": "Fournisseurs du produit", "text": "À l'étape Détails : liez ce produit à ses fournisseurs avec référence, prix d'achat, délai et fournisseur principal. Gérez la liste complète depuis la page Fournisseurs." }
+    },
+    "admin_shop_suppliers": {
+      "intro": { "title": "Fournisseurs", "text": "Vos sources d'approvisionnement : qui fournit quoi, à quel prix et sous quel délai." },
+      "add": { "title": "Nouveau fournisseur", "text": "Créez une fiche fournisseur : nom, contact, e-mail, téléphone, adresse et notes. Elle devient disponible dans la fiche de chaque produit." },
+      "cards": { "title": "Les fiches", "text": "Chaque carte résume le fournisseur et ses coordonnées. Ouvrez « Produits » pour voir ce qu'il fournit (référence, prix d'achat, délai) et modifiez ou supprimez depuis les icônes." },
+      "link": { "title": "Lier aux produits", "text": "L'association se fait depuis la fiche produit : étape Détails → Fournisseurs. Le fournisseur « principal » sert de référence pour les réapprovisionnements, qui restent tracés dans le journal de stock." }
     },
     "admin_shop_stock": {
       "intro": { "title": "Gestion du stock", "text": "Suivez les niveaux, corrigez les écarts et gardez l'historique de chaque mouvement." },

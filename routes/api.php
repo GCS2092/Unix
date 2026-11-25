@@ -132,6 +132,8 @@ Route::post('/track/{token}/confirm-received', [\App\Http\Controllers\Api\OrderT
             Route::get('/enrollments/{enrollment}', [EnrollmentController::class, 'show']);
             Route::patch('/enrollments/{enrollment}/progress', [EnrollmentController::class, 'updateProgress']);
             Route::post('/enrollments/{enrollment}/complete', [EnrollmentController::class, 'complete']);
+            Route::post('/enrollments/{enrollment}/hide', [EnrollmentController::class, 'hide']);
+            Route::post('/enrollments/{enrollment}/unhide', [EnrollmentController::class, 'unhide']);
             Route::get('/enrollments/{enrollment}/quiz', [\App\Http\Controllers\Api\QuizController::class, 'show']);
             Route::post('/enrollments/{enrollment}/quiz/attempts', [\App\Http\Controllers\Api\QuizController::class, 'submit'])->middleware('throttle:20,1');
             Route::post('/enrollments/{enrollment}/certificate', [CertificateController::class, 'issue']);
@@ -190,11 +192,17 @@ Route::post('/enrollments/{enrollment}/certificate/email', [CertificateControlle
 
                 Route::apiResource('products', AdminProductController::class)->names('admin.products');
                 Route::post('products/{product}/stock', [AdminProductController::class, 'adjustStock']);
+                Route::apiResource('suppliers', \App\Http\Controllers\Admin\SupplierController::class)->names('admin.suppliers');
+                Route::put('suppliers/{supplier}/products/{product}', [\App\Http\Controllers\Admin\SupplierProductController::class, 'attach']);
+                Route::delete('suppliers/{supplier}/products/{product}', [\App\Http\Controllers\Admin\SupplierProductController::class, 'detach']);
+                Route::get('products/{product}/suppliers', [\App\Http\Controllers\Admin\ProductSupplierController::class, 'show']);
+                Route::put('products/{product}/suppliers', [\App\Http\Controllers\Admin\ProductSupplierController::class, 'sync']);
                 Route::get('products/{product}/accessories', [\App\Http\Controllers\Admin\ProductAccessoryController::class, 'show']);
                 Route::put('products/{product}/accessories', [\App\Http\Controllers\Admin\ProductAccessoryController::class, 'sync']);
                 Route::get('products/{product}/components', [\App\Http\Controllers\Admin\ProductBundleController::class, 'show']);
                 Route::put('products/{product}/components', [\App\Http\Controllers\Admin\ProductBundleController::class, 'sync']);
                 Route::get('/course-options', [\App\Http\Controllers\Admin\ProductController::class, 'courseOptions'])->name('admin.products.course-options');
+                Route::post('/translate', [\App\Http\Controllers\Admin\TranslateController::class, 'product'])->name('admin.translate');
                 Route::get('products/{product}/stock-movements', [AdminProductController::class, 'stockMovements']);
                 Route::post('products/{product}/image', [AdminProductController::class, 'uploadImage']);
                 Route::post('/products/{product}/images', [AdminProductController::class, 'addGalleryImage']);
@@ -293,6 +301,8 @@ Route::post('/enrollments/{enrollment}/certificate/email', [CertificateControlle
         Route::patch('/enrollments/{enrollment}/access', [\App\Http\Controllers\Admin\EnrollmentPaymentController::class, 'access'])->whereNumber('enrollment')->name('admin.enrollments.access');
         Route::patch('/enrollments/{enrollment}/payments/{payment}', [\App\Http\Controllers\Admin\EnrollmentPaymentController::class, 'update'])->whereNumber(['enrollment', 'payment'])->middleware('throttle:30,1')->name('admin.enrollments.payments.update');
         Route::post('/enrollments/{enrollment}/tracking', [\App\Http\Controllers\Admin\EnrollmentPaymentController::class, 'startTracking'])->whereNumber('enrollment')->middleware('throttle:20,1')->name('admin.enrollments.tracking');
+        Route::post('/enrollments/{enrollment}/invoice', [\App\Http\Controllers\Admin\EnrollmentPaymentController::class, 'invoice'])->whereNumber('enrollment')->middleware('throttle:20,1')->name('admin.enrollments.invoice');
+        Route::get('/enrollments/{enrollment}/invoice/pdf', [\App\Http\Controllers\Admin\EnrollmentPaymentController::class, 'invoicePdf'])->whereNumber('enrollment')->name('admin.enrollments.invoice.pdf');
 
         Route::get('/formation-payments', [\App\Http\Controllers\Admin\FormationPaymentsController::class, 'index'])->name('admin.formation-payments');
         Route::get('/formation-payments/history', [\App\Http\Controllers\Admin\FormationPaymentsController::class, 'history'])->name('admin.formation-payments.history');

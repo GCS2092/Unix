@@ -16,9 +16,9 @@ class LiveSessionController extends Controller
 
         $query = LiveSession::query()
             ->with('course:id,title')
-            ->where('starts_at', '>=', now()->subHours(2))
+            ->where('starts_at', '>=', now()->subDays(14))
             ->orderBy('starts_at')
-            ->limit(50);
+            ->limit(100);
 
         if (! $user->is_admin) {
             $query->whereIn('course_id', Enrollment::query()->where('user_id', $user->id)->select('course_id'));
@@ -30,6 +30,8 @@ class LiveSessionController extends Controller
             'course_title' => (string) ($s->course?->title ?? ''),
             'title' => $s->title,
             'starts_at' => $s->starts_at->toIso8601String(),
+            'ends_at' => $s->ends_at?->toIso8601String(),
+            'status' => $s->status(),
             'note' => $s->note,
         ])->values();
 

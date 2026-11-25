@@ -104,6 +104,10 @@ export interface AdminCourse {
   balance_due_days?: number | null
   access_policy?: "always" | "deposit" | "settled"
   duration_seconds?: number | null
+  ends_at?: string | null
+  end_override?: "ended" | "open" | null
+  post_end_access?: "full" | "theory" | "practice" | "none"
+  is_ended?: boolean
   id: number
   title: string
   slug: string
@@ -138,6 +142,9 @@ export interface CoursePayload {
   deposit_value?: number
   balance_due_days?: number | null
   access_policy?: "always" | "deposit" | "settled"
+  ends_at?: string | null
+  end_override?: "ended" | "open" | null
+  post_end_access?: "full" | "theory" | "practice" | "none"
   is_published: boolean
 }
 
@@ -266,6 +273,7 @@ export interface StockJournalEntry {
   stock_after: number
   note: string | null
   admin: string | null
+  supplier?: string | null
   order_id: number | null
   product: { id: number; name: string; slug: string } | null
   created_at: string
@@ -283,7 +291,10 @@ export interface InvoiceRow {
   issued_at: string | null
   customer_name: string | null
   customer_email: string | null
-  order_id: number
+  order_id: number | null
+  enrollment_id?: number | null
+  space?: "shop" | "formation" | string
+  course_title?: string | null
   currency: string
   total: number
   filename: string
@@ -419,6 +430,8 @@ export const adminApi = {
     apiClient.post<ApiResource<Product>>("/admin/products", payload),
   updateProduct: (slug: string, payload: Partial<ProductPayload>) =>
     apiClient.patch<ApiResource<Product>>(`/admin/products/${encodeURIComponent(slug)}`, payload),
+  translateProduct: (fields: { name?: string | null; description?: string | null; specs?: string | null; delivery_info?: string | null }) =>
+    apiClient.post<ApiResource<Record<string, string>>>("/admin/translate", fields),
   deleteProduct: (slug: string) => apiClient.delete(`/admin/products/${encodeURIComponent(slug)}`),
 
   uploadImage: (slug: string, file: File) => {
@@ -498,7 +511,7 @@ export const adminApi = {
       params: { q: f.q || undefined, filter: f.filter || undefined, sort: f.sort || undefined },
       responseType: "blob",
     }),
-  adjustStock: (slug: string, payload: { reason: StockReason; quantity: number; note?: string }) =>
+  adjustStock: (slug: string, payload: { reason: StockReason; quantity: number; note?: string; supplier_id?: number }) =>
     apiClient.post<ApiResource<Product>>(`/admin/products/${encodeURIComponent(slug)}/stock`, payload),
 
   invoices: (page: number, f: InvoiceQuery = {}) =>

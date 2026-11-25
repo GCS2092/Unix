@@ -1,11 +1,46 @@
 import { Link } from "react-router-dom"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { sessionsApi } from "../api/sessions"
+import { useTranslation } from "react-i18next"
+import { sessionsApi, type LiveSessionItem } from "../api/sessions"
 import { notificationsApi } from "../api/notifications"
 import { useLiveStatus } from "../lib/useLiveStatus"
 import { useNotifications } from "../lib/useNotifications"
 
+type SessionRow = LiveSessionItem & { status: "upcoming" | "ongoing" | "finished" }
+
+function fallbackStatus(s: LiveSessionItem): SessionRow["status"] {
+  const start = new Date(s.starts_at).getTime()
+  const end = s.ends_at ? new Date(s.ends_at).getTime() : start + 2 * 3600 * 1000
+  const now = Date.now()
+  if (end < now) return "finished"
+  if (start > now) return "upcoming"
+  return "ongoing"
+}
+
+function SessionCard({ s, locale }: { s: SessionRow; locale: string }) {
+  const range = s.ends_at
+    ? `${new Date(s.starts_at).toLocaleString(locale)} → ${new Date(s.ends_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}`
+    : new Date(s.starts_at).toLocaleString(locale)
+  const tone = s.status === "upcoming" ? "bg-primary/10 text-primary" : s.status === "ongoing" ? "bg-accent/15 text-accent-dark" : "bg-line/60 text-muted"
+  const label = s.status === "upcoming" ? "À venir" : s.status === "ongoing" ? "En cours" : "Terminée"
+  return (
+    <li className={`rounded-card border bg-surface p-4 shadow-card ${s.status === "finished" ? "border-line opacity-80" : "border-line"}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold">{s.title || s.course_title}</p>
+          {s.title && <p className="mt-0.5 text-sm text-muted">{s.course_title}</p>}
+        </div>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${tone}`}>{label}</span>
+      </div>
+      <p className="mt-2 text-sm text-muted">{range}</p>
+      {s.note && <p className="mt-2 rounded-lg bg-page px-3 py-2 text-sm">{s.note}</p>}
+    </li>
+  )
+}
+
 export default function MeetingsPage() {
+  const { i18n } = useTranslation()
+  const locale = i18n.language.startsWith("en") ? "en-US" : "fr-FR"
   const qc = useQueryClient()
   const live = useLiveStatus()
   const upcoming = useQuery({
@@ -22,6 +57,11 @@ export default function MeetingsPage() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["notifications"] }),
   })
 
+  const rows: SessionRow[] = (upcoming.data ?? []).map((s) => ({ ...s, status: s.status ?? fallbackStatus(s) }))
+  const upcomingRows = rows.filter((s) => s.status === "upcoming")
+  const ongoingRows = rows.filter((s) => s.status === "ongoing")
+  const finishedRows = rows.filter((s) => s.status === "finished")
+
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-bold sm:text-2xl">Mes réunions</h1>
@@ -33,7 +73,7 @@ export default function MeetingsPage() {
             Aucune session en direct pour le moment.
           </p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {live.items.map((i) => (
               <li key={i.course_id} className="flex items-center justify-between gap-3 rounded-card border border-danger/40 bg-surface p-4 shadow-card">
                 <div className="min-w-0">
@@ -55,26 +95,29 @@ export default function MeetingsPage() {
         )}
       </section>
 
-      <section data-tour="mt-upcoming" aria-label="À venir" className="space-y-3">
-        <h2 className="font-semibold">À venir</h2>
-        {(upcoming.data ?? []).length === 0 ? (
-          <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted shadow-card">
-            Aucune séance planifiée.
-          </p>
-        ) : (
-          <ul className="space-y-3">
-            {(upcoming.data ?? []).map((s) => (
-              <li key={s.id} className="rounded-card border border-line bg-surface p-4 shadow-card">
-                <p className="font-semibold">{s.title || s.course_title}</p>
-                <p className="mt-1 text-sm text-muted">
-                  {new Date(s.starts_at).toLocaleString("fr-FR")}{s.title ? ` - ${s.course_title}` : ""}
-                </p>
-                {s.note && <p className="mt-2 rounded-lg bg-page px-3 py-2 text-sm">{s.note}</p>}
-              </li>
-            ))}
+      {(upcomingRows.length > 0 || ongoingRows.length > 0) && (
+        <section data-tour="mt-upcoming" aria-label="Réunions planifiées" className="space-y-3">
+          <h2 className="font-semibold">Planifiées</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {[...ongoingRows, ...upcomingRows].map((s) => <SessionCard key={s.id} s={s} locale={locale} />)}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
+
+      {finishedRows.length > 0 && (
+        <section aria-label="Réunions passées" className="space-y-3">
+          <h2 className="font-semibold text-muted">Passées</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {finishedRows.map((s) => <SessionCard key={s.id} s={s} locale={locale} />)}
+          </ul>
+        </section>
+      )}
+
+      {!upcoming.isLoading && rows.length === 0 && (
+        <p className="rounded-card border border-line bg-surface p-4 text-sm text-muted shadow-card">
+          Aucune séance planifiée.
+        </p>
+      )}
 
       <section data-tour="mt-invites" aria-label="Invitations reçues" className="space-y-3">
         <div className="flex items-center justify-between gap-3">

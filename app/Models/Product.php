@@ -114,6 +114,15 @@ class Product extends Model
             ->orderByPivot('id');
     }
 
+    /** Fournisseurs de ce produit (plusieurs possibles, un seul is_primary). */
+    public function suppliers(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Supplier::class, 'product_supplier')
+            ->withPivot(['supplier_sku', 'cost_price', 'lead_time_days', 'is_primary'])
+            ->withTimestamps()
+            ->orderBy('suppliers.name');
+    }
+
     /** Packs dans lesquels ce produit entre. */
     public function bundles(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {

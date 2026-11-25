@@ -137,7 +137,7 @@ export default function AdminEnrollmentsPage() {
 
       {data && data.data.length > 0 && (
         <>
-          <ul className="stagger space-y-3 xl:hidden">
+          <ul className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {data.data.map((e) => (
               <li key={e.id} className={panel}>
                 <div className="flex items-start gap-3">
@@ -162,48 +162,6 @@ export default function AdminEnrollmentsPage() {
             ))}
           </ul>
 
-          <div data-tour="en-table" className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-card 2xl:block">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-line bg-page/70 text-xs uppercase tracking-wide text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">{t("admin.student", { defaultValue: "Élève" })}</th>
-                  <th className="px-4 py-3 font-semibold">{t("admin.course", { defaultValue: "Formation" })}</th>
-                  <th className="px-4 py-3 font-semibold">{t("admin.progress", { defaultValue: "Progression" })}</th>
-                  <th className="px-4 py-3 font-semibold">{t("admin.certificate", { defaultValue: "Certificat" })}</th>
-                  <th className="px-4 py-3 font-semibold">{t("admin.col_date")}</th>
-                  <th className="px-4 py-3 text-right font-semibold">{t("admin.col_actions")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {data.data.map((e) => (
-                  <tr key={e.id} className="transition hover:bg-primary/[0.03]">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <Avatar name={e.user_name ?? "?"} size="sm" />
-                        <div className="min-w-0">
-                          <p className="font-semibold">{e.user_name ?? "—"}</p>
-                          <p className="text-xs text-muted">{e.user_email ?? ""}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3"><div>{e.course_title ?? "—"}</div><div className="mt-1">{payPill(e)}</div></td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-24"><ProgressBar value={e.progress} /></div>
-                        <span className="w-9 text-xs font-semibold text-muted">{e.progress} %</span>
-                        {statusPill(e)}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      {e.certificate_issued_at ? <Pill tone="success">{date(e.certificate_issued_at)}</Pill> : <span className="text-muted">—</span>}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-muted">{date(e.created_at)}</td>
-                    <td className="px-4 py-3"><div className="flex justify-end">{actions(e)}</div></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </>
       )}
       {data && <Pagination meta={data.meta} onChange={setPage} />}

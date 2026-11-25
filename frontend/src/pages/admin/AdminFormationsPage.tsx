@@ -354,9 +354,9 @@ export default function AdminFormationsPage() {
                   {d.stalled.length === 0 ? (
                     <EmptyBlock icon={ICON.check} text={t("px.fm.nothing")} />
                   ) : (
-                    <ul className="divide-y divide-line text-sm">
+                    <ul className="grid gap-3 sm:grid-cols-2 text-sm">
                       {d.stalled.map((e) => (
-                        <li key={e.id} className="flex items-center gap-3 py-3">
+                        <li key={e.id} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
                           <Avatar name={e.user_name ?? "?"} />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-baseline justify-between gap-3">
@@ -383,9 +383,9 @@ export default function AdminFormationsPage() {
                 d.to_enroll.length === 0 ? (
                   <EmptyBlock icon={ICON.check} text={t("px.fm.nothing")} />
                 ) : (
-                  <ul className="divide-y divide-line text-sm">
+                  <ul className="grid gap-3 sm:grid-cols-2 text-sm">
                     {d.to_enroll.map((u) => (
-                      <li key={u.id} className="flex items-center gap-3 py-3">
+                      <li key={u.id} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
                         <Avatar name={u.name} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{u.name}</span>
@@ -407,9 +407,9 @@ export default function AdminFormationsPage() {
                 empty.length === 0 ? (
                   <EmptyBlock icon={ICON.check} text={t("px.fm.nothing")} />
                 ) : (
-                  <ul className="divide-y divide-line text-sm">
+                  <ul className="grid gap-3 sm:grid-cols-2 text-sm">
                     {empty.map((c) => (
-                      <li key={c.id} className="flex items-center gap-3 py-3">
+                      <li key={c.id} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
                         <Avatar name={c.title} />
                         <span className="min-w-0 flex-1 truncate font-semibold">{c.title}</span>
                         <button
@@ -449,9 +449,9 @@ export default function AdminFormationsPage() {
               {d.top_courses.length === 0 ? (
                 <EmptyBlock icon={ICON.book} text={t("px.fm.no_courses")} />
               ) : (
-                <ul className="space-y-4 text-sm">
+                <ul className="grid gap-3 sm:grid-cols-2 text-sm">
                   {d.top_courses.map((c, i) => (
-                    <li key={c.id} className="flex items-center gap-3">
+                    <li key={c.id} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-page text-xs font-bold text-muted">{i + 1}</span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-3">
@@ -476,9 +476,9 @@ export default function AdminFormationsPage() {
               {d.recent.length === 0 ? (
                 <EmptyBlock icon={ICON.enroll} text={t("px.fm.no_enrollments")} />
               ) : (
-                <ul className="divide-y divide-line text-sm">
+                <ul className="grid gap-3 sm:grid-cols-2 text-sm">
                   {d.recent.map((e) => (
-                    <li key={e.id} className="flex items-center gap-3 py-3">
+                    <li key={e.id} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
                       <Avatar name={e.user_name ?? "?"} size="sm" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">{e.user_name ?? "-"}</span>

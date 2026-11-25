@@ -34,6 +34,13 @@ class CoursePlaybackController extends Controller
             }
         }
 
+        if (! $request->user()->is_admin && $course->isEnded() && ! $course->allowsAfterEnd('theory')) {
+            return response()->json([
+                'message' => 'Cette formation est terminée.',
+                'code' => 'course_ended',
+            ], 403);
+        }
+
         if ($course->stream_video_id === null || $course->stream_video_id === '') {
             return response()->json([
                 'message' => 'Aucune vidéo configurée pour cette formation.',

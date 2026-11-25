@@ -19,6 +19,7 @@ class EnrollmentController extends Controller
         $enrollments = Enrollment::query()
             ->where('user_id', $request->user()->id)
             ->with(['course', 'certificate'])
+            ->when($request->boolean('archived'), fn ($w) => $w->whereNotNull('hidden_at'), fn ($w) => $w->whereNull('hidden_at'))
             ->latest('id')
             ->get();
 
@@ -36,6 +37,22 @@ class EnrollmentController extends Controller
         return response()->json([
             'data' => EnrollmentResource::make($enrollment),
         ]);
+    }
+
+    public function hide(Request $request, Enrollment $enrollment): JsonResponse
+    {
+        $this->authorize('hide', $enrollment);
+        $enrollment->forceFill(['hidden_at' => now()])->save();
+
+        return response()->json(['data' => EnrollmentResource::make($enrollment->load(['course', 'certificate']))]);
+    }
+
+    public function unhide(Request $request, Enrollment $enrollment): JsonResponse
+    {
+        $this->authorize('unhide', $enrollment);
+        $enrollment->forceFill(['hidden_at' => null])->save();
+
+        return response()->json(['data' => EnrollmentResource::make($enrollment->load(['course', 'certificate']))]);
     }
 
     public function updateProgress(

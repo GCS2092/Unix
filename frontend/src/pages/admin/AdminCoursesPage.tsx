@@ -132,6 +132,7 @@ export default function AdminCoursesPage() {
                   <p className="mt-0.5 text-sm font-semibold text-primary">{formatPrice(c.price)}</p>
                 </div>
                 <Pill tone={c.is_published ? "success" : "neutral"} dot>{c.is_published ? t("admin.published") : t("admin.draft")}</Pill>
+                {c.is_ended && <Pill tone="danger" dot>{t("px.crs.ended", { defaultValue: "Terminée" })}</Pill>}
               </div>
 
               {canAssign && (

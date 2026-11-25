@@ -169,10 +169,12 @@ class ProductController extends Controller
             'reason' => ['required', Rule::in(['restock', 'damage', 'inventory', 'adjustment'])],
             'quantity' => ['required', 'integer'],
             'note' => ['nullable', 'string', 'max:500', 'required_if:reason,adjustment'],
+            'supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
         ]);
 
         $reason = StockMovementReason::from($data['reason']);
         $qty = (int) $data['quantity'];
+        $supplier = isset($data['supplier_id']) ? \App\Models\Supplier::query()->find($data['supplier_id']) : null;
 
         $invalid = match ($reason) {
             StockMovementReason::Restock, StockMovementReason::Damage => $qty < 1,
@@ -189,7 +191,7 @@ class ProductController extends Controller
         $note = $data['note'] ?? null;
 
         $movement = match ($reason) {
-            StockMovementReason::Restock => $stock->adjust($product, $qty, $reason, $admin, $note),
+            StockMovementReason::Restock => $stock->adjust($product, $qty, $reason, $admin, $note, $supplier),
             StockMovementReason::Damage => $stock->adjust($product, -$qty, $reason, $admin, $note),
             StockMovementReason::Adjustment => $stock->adjust($product, $qty, $reason, $admin, $note),
             StockMovementReason::Inventory => $stock->setTo($product, $qty, $reason, $admin, $note),
@@ -210,7 +212,7 @@ class ProductController extends Controller
         $this->authorize('view', $product);
 
         $movements = $product->stockMovements()
-            ->with(['user:id,name', 'order:id,payment_transaction_id'])
+            ->with(['user:id,name', 'order:id,payment_transaction_id', 'supplier:id,name'])
             ->paginate(30);
 
         return response()->json([
@@ -221,6 +223,7 @@ class ProductController extends Controller
                 'stock_after' => $m->stock_after,
                 'note' => $m->note,
                 'admin' => $m->user?->name,
+                'supplier' => $m->supplier?->name,
                 'order_id' => $m->order_id,
                 'order_ref' => $m->order?->payment_transaction_id,
                 'created_at' => $m->created_at?->toIso8601String(),

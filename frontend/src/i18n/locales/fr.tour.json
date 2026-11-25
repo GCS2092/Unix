@@ -14,6 +14,7 @@
       "overview": { "title": "Aperçu", "text": "Une vue synthétique à comparer à la période précédente." },
       "orders": { "title": "Commandes", "text": "Confirmez les paiements et faites avancer les livraisons. Le badge orange indique les commandes à traiter." },
       "products": { "title": "Produits", "text": "Créez et modifiez vos produits, photos et prix. Publiez-les ou masquez-les." },
+      "suppliers": { "title": "Fournisseurs", "text": "Gérez vos fournisseurs et les produits qu'ils fournissent." },
       "stock": { "title": "Stock", "text": "Suivez les niveaux, réapprovisionnez et consultez l'historique des mouvements." },
       "invoices": { "title": "Factures", "text": "Retrouvez et téléchargez les factures des commandes payées." },
       "settings": { "title": "Paramètres", "text": "Frais de retrait et de livraison, seuil de stock faible et messages aux clients." },

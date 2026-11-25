@@ -74,9 +74,9 @@ export default function EnrollmentRequestsCard() {
 
       {rows.length === 0 && <p className="py-3 text-sm text-muted">{t("px.req.none_here", { defaultValue: "Aucune demande dans cet onglet." })}</p>}
 
-      <ul className="divide-y divide-accent/20 text-sm">
+      <ul className="space-y-3 text-sm">
         {rows.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3 shadow-sm">
             <div className="flex min-w-0 items-start gap-3">
               <Avatar name={r.user_name ?? "?"} />
               <div className="min-w-0">

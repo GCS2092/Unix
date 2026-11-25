@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 import { adminApi } from "../../api/admin"
 import type { InvoiceRow, InvoiceStatus } from "../../api/admin"
 import { saveBlob } from "../../lib/download"
+import { adminPaths } from "../../lib/adminPaths"
 
 const field =
   "mt-1 min-h-[44px] w-full rounded-lg border border-line bg-surface px-3 py-2 outline-none focus:border-primary"
@@ -206,11 +207,11 @@ export default function AdminInvoicesPage() {
 
       {rows.length > 0 && (
         <>
-        <label className="mb-3 flex min-h-[44px] items-center gap-3 text-sm font-semibold md:hidden">
+        <label className="mb-3 flex min-h-[44px] items-center gap-3 text-sm font-semibold">
           <input type="checkbox" className="h-5 w-5" checked={allOnPage} onChange={togglePage} />
           Sélectionner la page
         </label>
-        <ul className="space-y-3 md:hidden">
+        <ul className="space-y-3">
           {rows.map((r) => (
             <li key={r.id} className="rounded-card border border-line bg-surface p-3.5 shadow-card">
               <div className="flex items-start justify-between gap-3">
@@ -233,57 +234,14 @@ export default function AdminInvoicesPage() {
                 <p className="money shrink-0 text-right font-bold">{money(r.total, r.currency, locale)}</p>
               </div>
               <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
-                <Link to={`/admin/boutique/commandes?q=${r.order_id}`} className="text-sm font-semibold text-primary hover:underline">Commande #{r.order_id}</Link>
+                {r.order_id
+                  ? <Link to={`/admin/boutique/commandes?q=${r.order_id}`} className="text-sm font-semibold text-primary hover:underline">Commande #{r.order_id}</Link>
+                  : <Link to={adminPaths.formation.payments} className="text-sm font-semibold text-primary hover:underline">Formation{r.course_title ? ` · ${r.course_title}` : ""}</Link>}
                 <span className="inline-flex flex-wrap items-center justify-end gap-2"><Btn disabled={busy !== null} onClick={() => void downloadOne(r)}>{busy === `pdf-${r.id}` ? "…" : "PDF"}</Btn>{cns(r).map((c) => <Btn key={c.id} disabled={busy !== null} onClick={() => void downloadCredit(c)}>{"Avoir " + c.number.slice(-6)}</Btn>)}</span>
               </div>
             </li>
           ))}
         </ul>
-        <div data-tour="iv-table" className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-card md:block">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-b border-line bg-page text-muted">
-              <tr>
-                <th className="w-10 px-4 py-3">
-                  <input type="checkbox" className="h-4 w-4" checked={allOnPage} onChange={togglePage} aria-label="Tout sélectionner sur cette page" />
-                </th>
-                <th className="px-4 py-3 font-medium">Numéro</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Commande</th>
-                <th className="px-4 py-3 text-right font-medium">Montant</th>
-                <th className="px-4 py-3 font-medium">Statut</th>
-                <th className="px-4 py-3 text-right font-medium">PDF</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="px-4 py-3">
-                    <input type="checkbox" className="h-4 w-4" checked={selected.includes(r.id)} onChange={() => toggle(r.id)} aria-label={`Sélectionner ${r.number}`} />
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold">{r.number}</td>
-                  <td className="whitespace-nowrap px-4 py-3">{r.issued_at ? new Date(r.issued_at).toLocaleDateString(locale) : "—"}</td>
-                  <td className="px-4 py-3">
-                    <p className="font-medium">{r.customer_name ?? "—"}</p>
-                    <p className="text-xs text-muted">{r.customer_email ?? ""}</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link to={`/admin/boutique/commandes?q=${r.order_id}`} className="font-semibold text-primary hover:underline">#{r.order_id}</Link>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-semibold">{money(r.total, r.currency, locale)}</td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${r.status === "cancelled" ? "bg-danger/10 text-danger" : "bg-success/10 text-success"}`}>
-                      {r.status === "cancelled" ? "Annulée" : "Émise"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <span className="inline-flex flex-wrap items-center justify-end gap-2"><Btn disabled={busy !== null} onClick={() => void downloadOne(r)}>{busy === `pdf-${r.id}` ? "…" : "PDF"}</Btn>{cns(r).map((c) => <Btn key={c.id} disabled={busy !== null} onClick={() => void downloadCredit(c)}>{"Avoir " + c.number.slice(-6)}</Btn>)}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
         </>
       )}
 

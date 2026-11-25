@@ -88,11 +88,11 @@ export default function InstructorHomePage() {
               {rows.length === 0 ? (
                 <EmptyBlock icon={ICON.book} text={noCourse} />
               ) : (
-                <ul className="divide-y divide-line text-sm">
+                <ul className="grid gap-2 sm:grid-cols-2">
                   {rows.map((c) => {
                     const on = live.isLive(c.id) === true
                     return (
-                      <li key={c.id} className="flex items-center gap-3 py-2.5">
+                      <li key={c.id} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-card">
                         <Avatar name={c.title} size="sm" />
                         <span className="min-w-0 flex-1 truncate font-semibold">{c.title}</span>
                         <Pill tone={on ? "danger" : "neutral"} dot>{on ? t("px.ins.live_on", { defaultValue: "En direct" }) : t("px.ins.live_off", { defaultValue: "Hors ligne" })}</Pill>

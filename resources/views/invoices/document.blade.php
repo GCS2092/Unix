@@ -2,10 +2,12 @@
     $s = (array) ($invoice->seller ?? []);
     $fr = ($lang ?? 'fr') !== 'en';
     $T = fn ($a, $b) => $fr ? $a : $b;
-    $brand = \App\Support\Brand::color('shop');
-    $accent = \App\Support\Brand::accent('shop');
-    $name = trim((string) ($s['name'] ?? '')) ?: (string) config('app.name');
-    $logoPath = public_path('brand/logo-betcc.png');
+    $space = \App\Support\Brand::normalize($invoice->space ?? ($s['space'] ?? (($invoice->enrollment_id ?? null) ? 'formation' : 'shop')));
+    $brand = \App\Support\Brand::color($space);
+    $accent = \App\Support\Brand::accent($space);
+    $name = trim((string) ($s['name'] ?? '')) ?: \App\Support\Brand::name($space);
+    $logoFile = $space === 'formation' ? 'logo-iga.png' : 'logo-betcc.png';
+    $logoPath = public_path('brand/'.$logoFile);
     $logo = is_file($logoPath) ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath)) : null;
     $cur = $invoice->currency === 'XOF' ? 'FCFA' : (string) $invoice->currency;
     $money = fn ($n) => number_format((int) $n, 0, ',', "\u{00A0}")."\u{00A0}".$cur;
@@ -43,6 +45,15 @@
         ! empty($s['ninea']) ? 'NINEA '.$s['ninea'] : null,
         ! empty($s['rccm']) ? 'RCCM '.$s['rccm'] : null,
     ]));
+    $enrollment = $invoice->enrollment;
+    $payRows = $enrollment ? $enrollment->payments->sortBy([['paid_at', 'asc'], ['id', 'asc']]) : collect();
+    $methodLabels = [
+        'cash' => $T('Espèces', 'Cash'),
+        'transfer' => $T('Virement', 'Bank transfer'),
+        'mobile_money' => 'Mobile money',
+        'card' => $T('Carte', 'Card'),
+        'other' => $T('Autre', 'Other'),
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $fr ? 'fr' : 'en' }}">
@@ -90,6 +101,7 @@
                 <div class="num">{{ $invoice->number }}</div>
                 <div class="r muted" style="margin-top:4px;">{{ $T('Émise le ', 'Issued on ') }}{{ $invoice->issued_at?->format('d/m/Y') }}</div>
                 @if ($order && $order->public_ref)<div class="r muted">{{ $T('Commande ', 'Order ') }}{{ $order->public_ref }}</div>@endif
+                @if ($enrollment?->course?->title)<div class="r muted">{{ $T('Formation : ', 'Course: ') }}{{ $enrollment->course->title }}</div>@endif
                 @if ($cancelled)<div style="margin-top:8px;" class="stamp">{{ $T('ANNULÉE', 'CANCELLED') }}</div>@endif
             </td>
         </tr>
@@ -110,6 +122,19 @@
                     @if (! $cancelled)<span class="paid">{{ $T('Payée', 'Paid') }}</span><br>@endif
                     @if ($method)<span class="muted">{{ $T('Mode : ', 'Method: ') }}</span>{{ $method }}<br>@endif
                     @if ($payRef)<span class="muted">{{ $T('Référence : ', 'Reference: ') }}</span>{{ $payRef }}<br>@endif
+                    @if ($payRows->isNotEmpty())
+                        @if ($payRows->count() === 1)
+                            @php $p = $payRows->first(); @endphp
+                            <span class="muted">{{ $T('Mode : ', 'Method: ') }}</span>{{ $methodLabels[$p->method] ?? ucfirst(str_replace('_', ' ', (string) $p->method)) }}<br>
+                            @if ($p->reference)<span class="muted">{{ $T('Référence : ', 'Reference: ') }}</span>{{ $p->reference }}<br>@endif
+                            <span class="muted">{{ $T('Le ', 'On ') }}</span>{{ $p->paid_at?->format('d/m/Y') }}<br>
+                        @else
+                            <span class="muted" style="display:block; margin-top:4px;">{{ $T('Versements : ', 'Payments: ') }}{{ $payRows->count() }}</span>
+                            @foreach ($payRows as $p)
+                                <span class="muted" style="display:block; font-size:9px;">{{ $p->paid_at?->format('d/m/Y') }} · {{ $methodLabels[$p->method] ?? $p->method }} · {{ $money($p->amount) }}{{ $p->reference ? ' · '.$p->reference : '' }}</span>
+                            @endforeach
+                        @endif
+                    @endif
                     @if ($order && $order->paid_at)<span class="muted">{{ $T('Le ', 'On ') }}</span>{{ $order->paid_at->format('d/m/Y') }}@endif
                 </div>
             </td>

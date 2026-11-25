@@ -80,7 +80,7 @@ export const TOURS: Record<string, TourDef> = {
   // ---- Admin boutique ----
   admin_shop_dashboard: mk("admin_shop_dashboard", [
     c("welcome"), x("admin_shop_dashboard", "range", "dash-range"), s("kpi", "dash-kpi"), s("card", "dash-card"),
-    nav("switch"), nav("overview"), nav("orders"), nav("products"), nav("stock"), nav("invoices"), nav("settings"), nav("account"),
+    nav("switch"), nav("overview"), nav("orders"), nav("products"), nav("suppliers"), nav("stock"), nav("invoices"), nav("settings"), nav("account"),
   ]),
   admin_shop_overview: mk("admin_shop_overview", [
     x("admin_shop_overview", "intro"), x("admin_shop_overview", "range", "ov-range"), x("admin_shop_overview", "actions", "ov-actions"),
@@ -94,6 +94,12 @@ export const TOURS: Record<string, TourDef> = {
   admin_shop_products: mk("admin_shop_products", [
     x("admin_shop_products", "intro"), x("admin_shop_products", "add", "pr-add"), x("admin_shop_products", "list", "pr-list"),
     x("admin_shop_products", "edit", "pr-edit"), x("admin_shop_products", "form", "pr-form"),
+    x("admin_shop_products", "suppliers", "pr-suppliers"),
+  ]),
+  admin_shop_suppliers: mk("admin_shop_suppliers", [
+    x("admin_shop_suppliers", "intro"), x("admin_shop_suppliers", "add", "sup-add"),
+    x("admin_shop_suppliers", "cards", "sup-cards"), x("admin_shop_suppliers", "link"),
+    nav("suppliers"),
   ]),
   admin_shop_stock: mk("admin_shop_stock", [
     x("admin_shop_stock", "intro"), x("admin_shop_stock", "kpi", "sk-kpi"), x("admin_shop_stock", "tabs", "sk-tabs"),
@@ -195,6 +201,7 @@ const ADMIN_PAGES: Record<string, string> = {
   "boutique/apercu": "admin_shop_overview",
   "boutique/commandes": "admin_shop_orders",
   "boutique/produits": "admin_shop_products",
+  "boutique/fournisseurs": "admin_shop_suppliers",
   "boutique/stock": "admin_shop_stock",
   "boutique/factures": "admin_shop_invoices",
   "boutique/parametres": "admin_shop_settings",

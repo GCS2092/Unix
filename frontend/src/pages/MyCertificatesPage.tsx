@@ -149,9 +149,9 @@ export default function MyCertificatesPage() {
       {todo.length > 0 && (
         <section className="space-y-3">
           <h3 className="text-base font-bold">{L("À débloquer", "To unlock")}</h3>
-          <ul className="space-y-2">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {todo.map((row) => (
-              <li key={row.enrollment_id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+              <li key={row.enrollment_id} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{row.course_title ?? "-"}</p>
                   <p className="text-xs text-muted">

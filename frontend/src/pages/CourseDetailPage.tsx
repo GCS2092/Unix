@@ -169,6 +169,13 @@ export default function CourseDetailPage() {
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <Gallery images={images} alt={c.title} />
 
+          {c.is_ended && (
+            <div role="status" className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">
+              {i18n.language.startsWith("en") ? "This course has ended." : "Cette formation est terminée."}
+              {c.ends_at ? ` ${i18n.language.startsWith("en") ? "Ended on" : "Terminée le"} ${new Date(c.ends_at).toLocaleString(i18n.language)}` : ""}
+            </div>
+          )}
+
           <div>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h1 className="min-w-0 text-2xl font-bold tracking-tight sm:text-3xl">{c.title}</h1>

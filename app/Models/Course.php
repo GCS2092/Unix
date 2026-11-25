@@ -75,12 +75,16 @@ class Course extends Model
         'instructor_id',
         'level',
         'is_published',
+        'ends_at',
+        'end_override',
+        'post_end_access',
     ];
 
     protected function casts(): array
     {
         return [
             'is_published' => 'boolean',
+            'ends_at' => 'datetime',
         ];
     }
 
@@ -139,6 +143,35 @@ class Course extends Model
     public function quiz(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(Quiz::class);
+    }
+
+    /** Formation terminee : fin manuelle, ou date de fin depassee sauf maintien explicite. */
+    public function isEnded(): bool
+    {
+        if ($this->end_override === 'ended') {
+            return true;
+        }
+        if ($this->end_override === 'open') {
+            return false;
+        }
+
+        return $this->ends_at !== null && $this->ends_at->isPast();
+    }
+
+    /** Partie autorisee apres la fin : theory (video/examen) ou practice (direct/reunions). */
+    public function allowsAfterEnd(string $part): bool
+    {
+        if (! $this->isEnded()) {
+            return true;
+        }
+
+        return match ($this->post_end_access ?? 'full') {
+            'full' => true,
+            'theory' => $part === 'theory',
+            'practice' => $part === 'practice',
+            'none' => false,
+            default => true,
+        };
     }
 
     public function getRouteKeyName(): string

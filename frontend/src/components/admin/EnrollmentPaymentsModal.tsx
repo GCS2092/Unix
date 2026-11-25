@@ -5,6 +5,7 @@ import { apiClient } from "../../api/client"
 import { getErrorMessage } from "../../lib/errors"
 import { getFieldErrors } from "../../lib/fieldErrors"
 import { toast } from "../../stores/toastStore"
+import { saveBlob } from "../../lib/download"
 
 const input =
   "mt-1 min-h-[44px] w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
@@ -15,6 +16,7 @@ type Payment = { id: number; amount: number; method: string; purpose: string; re
 type Data = {
   enrollment_id: number; user_name: string | null; course_title: string | null; summary: Summary; deposit: number; due_at: string | null; overdue: boolean
   access: { policy: string; override: "granted" | "blocked" | null; granted: boolean }
+  invoice: { id: number; number: string; status: string; issued_at: string | null } | null
   payments: Payment[]
 }
 
@@ -42,6 +44,7 @@ export default function EnrollmentPaymentsModal({ enrollmentId, onClose }: { enr
   const [trackMethod, setTrackMethod] = useState("cash")
   const [trackNote, setTrackNote] = useState("")
   const [trackInit, setTrackInit] = useState(false)
+  const [invBusy, setInvBusy] = useState(false)
 
   const q = useQuery({
     queryKey: key,
@@ -158,6 +161,27 @@ export default function EnrollmentPaymentsModal({ enrollmentId, onClose }: { enr
     track.mutate()
   }
 
+  async function invoice() {
+    if (!d || invBusy) return
+    setInvBusy(true)
+    try {
+      let id = d.invoice?.id ?? null
+      let number = d.invoice?.number ?? `facture-${enrollmentId}`
+      if (id === null) {
+        const res = await apiClient.post<{ data: { invoice: { id: number; number: string } } }>(`/admin/enrollments/${enrollmentId}/invoice`)
+        id = res.data.data.invoice.id
+        number = res.data.data.invoice.number
+        await qc.invalidateQueries({ queryKey: key })
+      }
+      const pdf = await apiClient.get(`/admin/enrollments/${enrollmentId}/invoice/pdf`, { responseType: "blob" })
+      saveBlob(pdf.data, `${number}.pdf`)
+    } catch (e) {
+      toast.error(getErrorMessage(e))
+    } finally {
+      setInvBusy(false)
+    }
+  }
+
   const statusLabel = s?.status === "settled" ? L("Soldée", "Settled") : s?.status === "deposit_paid" ? L("Acompte payé", "Deposit paid") : L("En attente de paiement", "Awaiting payment")
   const statusCls = s?.status === "settled" ? "bg-success/10 text-success" : s?.status === "deposit_paid" ? "bg-primary/10 text-primary" : "bg-accent/15 text-accent-dark"
   const showForm = !!s && s.tracked && (s.balance > 0 || editId !== null)
@@ -192,6 +216,12 @@ export default function EnrollmentPaymentsModal({ enrollmentId, onClose }: { enr
                   <div><dt className="text-xs text-muted">{L("Payé", "Paid")}</dt><dd className="mt-0.5 text-sm font-bold text-success">{money(s.paid)}</dd></div>
                   <div><dt className="text-xs text-muted">{L("Reste", "Balance")}</dt><dd className="mt-0.5 text-sm font-bold text-accent-dark">{money(s.balance)}</dd></div>
                 </dl>
+              )}
+              {s.tracked && s.status === "settled" && s.total > 0 && (
+                <button type="button" disabled={invBusy} onClick={() => void invoice()}
+                  className="mt-3 min-h-[40px] w-full rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-primary transition hover:bg-black/5 disabled:opacity-50">
+                  {invBusy ? L("Facture…", "Invoice…") : d.invoice ? L("Télécharger la facture", "Download invoice") : L("Générer la facture", "Generate invoice")}
+                </button>
               )}
             </div>
 
@@ -326,9 +356,9 @@ export default function EnrollmentPaymentsModal({ enrollmentId, onClose }: { enr
               {d.payments.length === 0 ? (
                 <p className="mt-2 text-sm text-muted">{L("Aucun versement enregistré.", "No payment recorded.")}</p>
               ) : (
-                <ul className="mt-2 divide-y divide-line rounded-xl border border-line">
+                <ul className="mt-2 space-y-3">
                   {d.payments.map((p) => (
-                    <li key={p.id} className="px-3 py-2.5 text-sm">
+                    <li key={p.id} className="rounded-xl border border-line bg-surface px-3 py-3 text-sm shadow-sm">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-semibold">{money(p.amount)} · {purposeLabel(p.purpose)}</p>

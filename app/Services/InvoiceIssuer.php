@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Enrollment;
+use App\Models\EnrollmentPayment;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\Product;
@@ -47,6 +49,61 @@ class InvoiceIssuer
                 ];
             })->values()->all(),
             'seller' => config('invoice'),
+        ]);
+    }
+
+    /** Émet la facture de vente d'une formation une fois le paiement complet. */
+    public function issueForEnrollment(Enrollment $enrollment): Invoice
+    {
+        $existing = Invoice::query()->where('enrollment_id', $enrollment->id)->first();
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $enrollment->loadMissing(['user', 'course']);
+        $summary = EnrollmentBalance::summary($enrollment);
+        $total = (int) $summary['total'];
+        if (! ($summary['tracked'] ?? false) || ($summary['status'] ?? '') !== 'settled' || $total <= 0) {
+            throw new \RuntimeException('La facture formation ne peut être émise qu\'une fois le paiement complet.');
+        }
+
+        $issuedAt = EnrollmentPayment::query()
+            ->where('enrollment_id', $enrollment->id)
+            ->orderByDesc('paid_at')
+            ->orderByDesc('id')
+            ->first()?->paid_at ?? now();
+        $brand = trim((string) (\App\Models\CertificateSetting::values()['brand'] ?? '')) ?: 'International Geospatial Academy';
+        $seller = array_merge((array) config('invoice'), [
+            'name' => $brand,
+            'space' => 'formation',
+            'brand' => $brand,
+            'color' => \App\Support\Brand::color('formation'),
+            'accent' => \App\Support\Brand::accent('formation'),
+        ]);
+
+        return Invoice::query()->create([
+            'order_id' => null,
+            'enrollment_id' => $enrollment->id,
+            'space' => 'formation',
+            'number' => $this->nextNumber((int) $issuedAt->format('Y')),
+            'status' => 'issued',
+            'issued_at' => $issuedAt,
+            'customer_name' => $enrollment->user?->name,
+            'customer_email' => $enrollment->user?->email,
+            'customer_phone' => $enrollment->user?->phone,
+            'customer_address' => null,
+            'currency' => 'XOF',
+            'subtotal' => $total,
+            'delivery_fee' => 0,
+            'total' => $total,
+            'locale' => 'fr',
+            'items' => [[
+                'name' => $enrollment->course?->title ?? 'Formation',
+                'quantity' => 1,
+                'unit_price' => $total,
+                'line_total' => $total,
+            ]],
+            'seller' => $seller,
         ]);
     }
 

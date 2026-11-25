@@ -21,4 +21,14 @@ class EnrollmentPolicy
     {
         return $user->is_admin || $enrollment->user_id === $user->id;
     }
+
+    public function hide(User $user, Enrollment $enrollment): bool
+    {
+        return $this->update($user, $enrollment);
+    }
+
+    public function unhide(User $user, Enrollment $enrollment): bool
+    {
+        return $this->update($user, $enrollment);
+    }
 }

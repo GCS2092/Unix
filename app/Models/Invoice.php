@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Invoice extends Model
 {
     protected $fillable = [
-        'order_id', 'number', 'status', 'issued_at', 'cancelled_at',
+        'order_id', 'enrollment_id', 'space', 'number', 'status', 'issued_at', 'cancelled_at',
         'customer_name', 'customer_email', 'customer_phone', 'customer_address',
         'currency', 'subtotal', 'delivery_fee', 'total', 'locale', 'items', 'seller',
     ];
@@ -39,5 +39,10 @@ class Invoice extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function enrollment(): BelongsTo
+    {
+        return $this->belongsTo(Enrollment::class);
     }
 }

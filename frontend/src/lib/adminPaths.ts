@@ -26,6 +26,7 @@ export const adminPaths = {
     dashboard: `${SHOP}/tableau-de-bord`,
     overview: `${SHOP}/apercu`,
     products: `${SHOP}/produits`,
+    suppliers: `${SHOP}/fournisseurs`,
     stock: `${SHOP}/stock`,
     invoices: `${SHOP}/factures`,
     orders: `${SHOP}/commandes`,

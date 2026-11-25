@@ -39,6 +39,8 @@ class LiveSessionController extends Controller
             'course_title' => (string) ($s->course?->title ?? ''),
             'title' => $s->title,
             'starts_at' => $s->starts_at->toIso8601String(),
+            'ends_at' => $s->ends_at?->toIso8601String(),
+            'status' => $s->status(),
             'note' => $s->note,
         ])->values();
 
@@ -51,6 +53,7 @@ class LiveSessionController extends Controller
             'course_id' => ['required', 'integer', 'exists:courses,id'],
             'title' => ['nullable', 'string', 'max:120'],
             'starts_at' => ['required', 'date', 'after:now'],
+            'ends_at' => ['nullable', 'date', 'after:starts_at'],
             'note' => ['nullable', 'string', 'max:500'],
             'notify' => ['sometimes', 'boolean'],
         ]);
@@ -62,6 +65,7 @@ class LiveSessionController extends Controller
             'course_id' => $course->id,
             'title' => $data['title'] ?? null,
             'starts_at' => Carbon::parse($data['starts_at']),
+            'ends_at' => isset($data['ends_at']) && $data['ends_at'] !== null ? Carbon::parse($data['ends_at']) : null,
             'note' => $data['note'] ?? null,
             'created_by' => $request->user()->id,
         ]);
@@ -82,6 +86,7 @@ class LiveSessionController extends Controller
         $data = $request->validate([
             'title' => ['nullable', 'string', 'max:120'],
             'starts_at' => ['required', 'date'],
+            'ends_at' => ['nullable', 'date'],
             'note' => ['nullable', 'string', 'max:500'],
             'notify' => ['sometimes', 'boolean'],
         ]);
@@ -94,9 +99,17 @@ class LiveSessionController extends Controller
             throw ValidationException::withMessages(['starts_at' => 'La nouvelle date doit être dans le futur.']);
         }
 
+        $endsAt = array_key_exists('ends_at', $data) && $data['ends_at'] !== null
+            ? Carbon::parse($data['ends_at'])
+            : null;
+        if ($endsAt !== null && $endsAt->lte($startsAt)) {
+            throw ValidationException::withMessages(['ends_at' => 'La fin doit être après le début de la séance.']);
+        }
+
         $session->fill([
             'title' => $data['title'] ?? null,
             'starts_at' => $startsAt,
+            'ends_at' => array_key_exists('ends_at', $data) ? $endsAt : $session->ends_at,
             'note' => $data['note'] ?? null,
         ]);
         if ($timeChanged) {

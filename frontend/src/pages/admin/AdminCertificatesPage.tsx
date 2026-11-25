@@ -213,12 +213,12 @@ function ByStatus({ tab, setTab, courseId, q, locale }: { tab: CertStatus; setTa
       )}
 
       {rows.length > 0 && (
-        <ul className="space-y-2">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((e) => {
             const can = e.status === "ready" || e.status === "issued"
             const sentAt = emailed.data?.[e.id]
             return (
-              <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card">
+              <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line bg-surface p-3 shadow-card">
                 <input
                   type="checkbox" className="h-[18px] w-[18px] flex-none accent-primary" disabled={!can || busy}
                   checked={sel.includes(e.id)} onChange={() => toggle(e.id)} aria-label={e.user_name ?? ""}

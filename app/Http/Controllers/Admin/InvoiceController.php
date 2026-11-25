@@ -48,6 +48,9 @@ class InvoiceController extends Controller
                 'customer_name' => $i->customer_name,
                 'customer_email' => $i->customer_email,
                 'order_id' => $i->order_id,
+                'enrollment_id' => $i->enrollment_id,
+                'space' => $i->space ?: 'shop',
+                'course_title' => $i->enrollment?->course?->title,
                 'currency' => $i->currency,
                 'total' => (int) $i->total,
                 'filename' => $this->filename($i),
@@ -69,9 +72,13 @@ class InvoiceController extends Controller
         ]);
     }
 
-    public function pdf(Invoice $invoice, InvoiceService $invoices): Response
+    public function pdf(Request $request, Invoice $invoice, InvoiceService $invoices): Response
     {
-        $this->authorize('manage', Order::class);
+        if (($invoice->space ?: 'shop') === 'formation') {
+            abort_if($request->user()->isInstructorOnly(), 403);
+        } else {
+            $this->authorize('manage', Order::class);
+        }
 
         return response($invoices->outputInvoice($invoice), 200, [
             'Content-Type' => 'application/pdf',

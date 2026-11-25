@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use App\Models\EnrollmentPayment;
+use App\Models\Invoice;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\EnrollmentBalance;
+use App\Services\InvoiceIssuer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -83,15 +85,24 @@ class EnrollmentPaymentController extends Controller
             return response()->json(['message' => $result['error']], 422);
         }
 
-        $this->confirmByEmail($enrollment, $result['payment'], (bool) ($data['notify'] ?? true));
-        $this->log($activity, $request, 'enrollment.payment_recorded', $enrollment, [
-            'enrollment_id' => $enrollment->id,
+        $fresh = $enrollment->refresh();
+        if (EnrollmentBalance::summary($fresh)['status'] === 'settled') {
+            try {
+                app(InvoiceIssuer::class)->issueForEnrollment($fresh);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        $this->confirmByEmail($fresh, $result['payment'], (bool) ($data['notify'] ?? true));
+        $this->log($activity, $request, 'enrollment.payment_recorded', $fresh, [
+            'enrollment_id' => $fresh->id,
             'amount' => (int) $data['amount'],
             'method' => $data['method'],
             'purpose' => $result['payment']->purpose,
         ]);
 
-        return response()->json(['data' => $this->payload($enrollment->refresh())], 201);
+        return response()->json(['data' => $this->payload($fresh)], 201);
     }
 
     public function update(Request $request, Enrollment $enrollment, int $payment, ActivityLogger $activity): JsonResponse
@@ -117,6 +128,9 @@ class EnrollmentPaymentController extends Controller
             if ($row->order_id !== null) {
                 return ['error' => 'Un versement issu d\'une commande ne peut pas être modifié ici.', 'status' => 422];
             }
+            if (Invoice::query()->where('enrollment_id', $locked->id)->where('status', 'issued')->exists()) {
+                return ['error' => 'Une facture a déjà été émise pour cette inscription : les versements sont verrouillés.', 'status' => 422];
+            }
             if (isset($data['amount'])) {
                 $max = EnrollmentBalance::summary($locked)['balance'] + (int) $row->amount;
                 if ((int) $data['amount'] > $max) {
@@ -134,14 +148,23 @@ class EnrollmentPaymentController extends Controller
             return response()->json(['message' => $result['error']], $result['status']);
         }
 
-        $this->log($activity, $request, 'enrollment.payment_updated', $enrollment, [
-            'enrollment_id' => $enrollment->id,
+        $fresh = $enrollment->refresh();
+        if (EnrollmentBalance::summary($fresh)['status'] === 'settled') {
+            try {
+                app(InvoiceIssuer::class)->issueForEnrollment($fresh);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        $this->log($activity, $request, 'enrollment.payment_updated', $fresh, [
+            'enrollment_id' => $fresh->id,
             'payment_id' => $payment,
             'before' => $result['before'],
             'after' => ['amount' => (int) $result['row']->amount, 'method' => $result['row']->method, 'purpose' => $result['row']->purpose],
         ]);
 
-        return response()->json(['data' => $this->payload($enrollment->refresh())]);
+        return response()->json(['data' => $this->payload($fresh)]);
     }
 
     public function destroy(Request $request, Enrollment $enrollment, int $payment, ActivityLogger $activity): JsonResponse
@@ -154,6 +177,9 @@ class EnrollmentPaymentController extends Controller
         }
         if ($row->order_id !== null) {
             return response()->json(['message' => 'Un versement issu d\'une commande ne peut pas être supprimé ici.'], 422);
+        }
+        if (Invoice::query()->where('enrollment_id', $enrollment->id)->where('status', 'issued')->exists()) {
+            return response()->json(['message' => 'Une facture a déjà été émise pour cette inscription : les versements sont verrouillés.'], 422);
         }
 
         $amount = (int) $row->amount;
@@ -243,6 +269,47 @@ class EnrollmentPaymentController extends Controller
         return response()->json(['data' => $this->payload($enrollment->refresh())]);
     }
 
+    /** Génère (ou renvoie) la facture formation une fois le paiement complet. */
+    public function invoice(Request $request, Enrollment $enrollment, InvoiceIssuer $invoices): JsonResponse
+    {
+        abort_if($request->user()->isInstructorOnly(), 403);
+
+        $fresh = $enrollment->refresh();
+        $s = EnrollmentBalance::summary($fresh);
+        if (! $s['tracked'] || $s['status'] !== 'settled' || $s['total'] <= 0) {
+            return response()->json(['message' => 'La facture ne peut être générée qu\'une fois le paiement complet.'], 422);
+        }
+
+        try {
+            $invoice = $invoices->issueForEnrollment($fresh);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['data' => ['invoice' => [
+            'id' => $invoice->id,
+            'number' => $invoice->number,
+            'status' => $invoice->status,
+            'issued_at' => $invoice->issued_at?->toIso8601String(),
+        ]]]);
+    }
+
+    /** PDF de la facture formation (meme rendu que les factures, branding IGA). */
+    public function invoicePdf(Request $request, Enrollment $enrollment): \Symfony\Component\HttpFoundation\Response
+    {
+        abort_if($request->user()->isInstructorOnly(), 403);
+
+        $invoice = Invoice::query()->where('enrollment_id', $enrollment->id)->where('status', 'issued')->orderByDesc('id')->first();
+        if ($invoice === null) {
+            return response()->json(['message' => 'Aucune facture pour cette inscription.'], 404);
+        }
+
+        return response(app(\App\Services\InvoiceService::class)->outputInvoice($invoice), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$invoice->number.'.pdf"',
+        ]);
+    }
+
     private function confirmByEmail(Enrollment $enrollment, EnrollmentPayment $payment, bool $notify): void
     {
         if (! $notify || ! \App\Notifications\LiveInvitationNotification::mailReady()) {
@@ -302,6 +369,12 @@ class EnrollmentPaymentController extends Controller
                 'override' => $enrollment->access_override,
                 'granted' => EnrollmentBalance::hasAccess($enrollment),
             ],
+            'invoice' => ($inv = Invoice::query()->where('enrollment_id', $enrollment->id)->orderByDesc('id')->first(['id', 'number', 'status', 'issued_at'])) ? [
+                'id' => $inv->id,
+                'number' => $inv->number,
+                'status' => $inv->status,
+                'issued_at' => $inv->issued_at?->toIso8601String(),
+            ] : null,
             'payments' => $rows->map(fn (EnrollmentPayment $p) => [
                 'id' => $p->id,
                 'amount' => (int) $p->amount,
