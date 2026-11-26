@@ -10,6 +10,7 @@ class Supplier extends Model
 {
     protected $fillable = [
         'name',
+        'reference_prefix',
         'contact_name',
         'email',
         'phone',
@@ -37,5 +38,46 @@ class Supplier extends Model
     public function stockMovements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
+    }
+
+    public function purchaseOrders(): HasMany
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(SupplierPayment::class);
+    }
+
+    /**
+     * Prefixe de reference unique derive du nom (ex. « Samsung Benin » -> « SAMBEN »).
+     * Suffixe numerique en cas de collision.
+     */
+    public static function generateReferencePrefix(string $name): string
+    {
+        $ascii = \Illuminate\Support\Str::ascii($name);
+        $clean = strtoupper((string) preg_replace('/[^A-Za-z0-9]+/', '', $ascii));
+        $base = substr($clean, 0, 10);
+        if (strlen($base) < 2) {
+            $base = 'FRN';
+        }
+
+        $prefix = $base;
+        $i = 2;
+        while (static::query()->where('reference_prefix', $prefix)->exists()) {
+            $suffix = (string) $i++;
+            $prefix = substr($base, 0, 12 - strlen($suffix)).$suffix;
+        }
+
+        return $prefix;
+    }
+
+    /** Vrai si le fournisseur a un historique qui justifie l'archivage plutot que la suppression. */
+    public function hasHistory(): bool
+    {
+        return $this->stockMovements()->exists()
+            || $this->purchaseOrders()->exists()
+            || $this->payments()->exists();
     }
 }

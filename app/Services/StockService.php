@@ -119,8 +119,9 @@ class StockService
         ?User $admin = null,
         ?string $note = null,
         ?\App\Models\Supplier $supplier = null,
+        ?int $purchaseReceiptId = null,
     ): StockMovement {
-        return DB::transaction(function () use ($product, $delta, $reason, $admin, $note, $supplier): StockMovement {
+        return DB::transaction(function () use ($product, $delta, $reason, $admin, $note, $supplier, $purchaseReceiptId): StockMovement {
             $locked = Product::query()->without('images')->lockForUpdate()->findOrFail($product->id);
 
             $this->refuseBundle($locked);
@@ -131,7 +132,7 @@ class StockService
                 ]);
             }
 
-            return $this->move($locked, $delta, $reason, null, $admin, $note, $supplier);
+            return $this->move($locked, $delta, $reason, null, $admin, $note, $supplier, $purchaseReceiptId);
         });
     }
 
@@ -143,13 +144,14 @@ class StockService
         ?User $admin = null,
         ?string $note = null,
         ?\App\Models\Supplier $supplier = null,
+        ?int $purchaseReceiptId = null,
     ): StockMovement {
-        return DB::transaction(function () use ($product, $newStock, $reason, $admin, $note, $supplier): StockMovement {
+        return DB::transaction(function () use ($product, $newStock, $reason, $admin, $note, $supplier, $purchaseReceiptId): StockMovement {
             $locked = Product::query()->without('images')->lockForUpdate()->findOrFail($product->id);
 
             $this->refuseBundle($locked);
 
-            return $this->move($locked, $newStock - $locked->stock, $reason, null, $admin, $note, $supplier);
+            return $this->move($locked, $newStock - $locked->stock, $reason, null, $admin, $note, $supplier, $purchaseReceiptId);
         });
     }
 
@@ -170,8 +172,9 @@ class StockService
         ?User $admin = null,
         ?string $note = null,
         ?\App\Models\Supplier $supplier = null,
+        ?int $purchaseReceiptId = null,
     ): StockMovement {
-        $movement = $this->moveRaw($product, $delta, $reason, $order, $admin, $note, $supplier);
+        $movement = $this->moveRaw($product, $delta, $reason, $order, $admin, $note, $supplier, $purchaseReceiptId);
 
         // Action manuelle d'un admin : tracée aussi dans le journal d'activité.
         if ($order === null && $admin !== null) {
@@ -195,6 +198,7 @@ class StockService
         ?User $admin = null,
         ?string $note = null,
         ?\App\Models\Supplier $supplier = null,
+        ?int $purchaseReceiptId = null,
     ): StockMovement {
         $product->stock = $product->stock + $delta;
         $product->save();
@@ -203,6 +207,7 @@ class StockService
             'product_id' => $product->id,
             'order_id' => $order?->id,
             'supplier_id' => $supplier?->id,
+            'purchase_receipt_id' => $purchaseReceiptId,
             'user_id' => $admin?->id,
             'quantity_change' => $delta,
             'stock_after' => $product->stock,

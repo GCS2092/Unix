@@ -14,6 +14,7 @@ export interface SupplierProduct {
 export interface SupplierRow {
   id: number
   name: string
+  reference_prefix: string | null
   contact_name: string | null
   email: string | null
   phone: string | null
@@ -28,6 +29,7 @@ export interface SupplierRow {
 
 export interface SupplierPayload {
   name: string
+  reference_prefix?: string | null
   contact_name?: string | null
   email?: string | null
   phone?: string | null

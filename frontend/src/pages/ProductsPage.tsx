@@ -83,7 +83,6 @@ export default function ProductsPage() {
 
   const shown = all
   const filtering = onlyStock || onlyNew || !!kind || !!category || !!minPrice || !!maxPrice
-  const total = data?.pages[0]?.meta.total ?? 0
   const activeCount = (onlyStock ? 1 : 0) + (onlyNew ? 1 : 0) + (category ? 1 : 0) + (minPrice || maxPrice ? 1 : 0)
 
   const clearFilters = () => update({ stock: "", new: "", cat: "", kind: "", min: "", max: "" })
@@ -209,13 +208,6 @@ export default function ProductsPage() {
           </div>
         )}
 
-        {data && all.length > 0 && (
-          <p className="text-sm text-muted" aria-live="polite">
-            {filtering
-              ? fr ? `${total} produit(s)` : `${total} product(s)`
-              : t("shop.count", { count: total, defaultValue: "{{count}} produit(s)" })}
-          </p>
-        )}
       </div>
 
       {sheet && (

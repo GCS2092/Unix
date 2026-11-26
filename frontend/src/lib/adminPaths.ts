@@ -27,6 +27,7 @@ export const adminPaths = {
     overview: `${SHOP}/apercu`,
     products: `${SHOP}/produits`,
     suppliers: `${SHOP}/fournisseurs`,
+    purchases: `${SHOP}/achats`,
     stock: `${SHOP}/stock`,
     invoices: `${SHOP}/factures`,
     orders: `${SHOP}/commandes`,

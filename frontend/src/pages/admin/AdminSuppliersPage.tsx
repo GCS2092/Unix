@@ -66,7 +66,7 @@ function useRefresh() {
 }
 
 function emptyForm(): SupplierPayload {
-  return { name: "", contact_name: null, email: null, phone: null, address: null, city: null, country: null, notes: null, is_active: true }
+  return { name: "", reference_prefix: null, contact_name: null, email: null, phone: null, address: null, city: null, country: null, notes: null, is_active: true }
 }
 
 function Field({ label, children, className = "", hint }: { label: string; children: React.ReactNode; className?: string; hint?: string }) {
@@ -81,8 +81,119 @@ function Field({ label, children, className = "", hint }: { label: string; child
 
 const textInput = `${inputClass} mt-1`
 
+interface LinkDraft {
+  id: number
+  slug: string
+  name: string
+  supplier_sku: string
+  cost_price: string
+  lead_time_days: string
+  is_primary: boolean
+}
+
+/** Ajout optionnel de produits a la creation d'un fournisseur (liaisons pivot). */
+function ProductLinkPicker({ links, onChange }: { links: LinkDraft[]; onChange: (links: LinkDraft[]) => void }) {
+  const [q, setQ] = useState("")
+  const [open, setOpen] = useState(false)
+  const term = q.trim()
+  const found = useQuery({
+    queryKey: ["admin-product-search", term],
+    queryFn: () => accessoriesApi.search(term),
+    enabled: open && term.length > 0,
+    staleTime: 15_000,
+  })
+  const linked = new Set(links.map((l) => l.id))
+  const options = (found.data ?? []).filter((p) => !linked.has(p.id) && p.kind !== "bundle")
+
+  function add(p: Product) {
+    onChange([...links, {
+      id: p.id, slug: p.slug, name: p.name,
+      supplier_sku: "", cost_price: "", lead_time_days: "",
+      is_primary: links.length === 0,
+    }])
+    setQ("")
+    setOpen(false)
+  }
+
+  function patch(id: number, p: Partial<LinkDraft>) {
+    onChange(links.map((l) => (l.id === id ? { ...l, ...p } : l)))
+  }
+
+  function setPrimary(id: number) {
+    onChange(links.map((l) => ({ ...l, is_primary: l.id === id })))
+  }
+
+  return (
+    <div>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+        Produits fournis <span className="font-normal normal-case">(optionnel — tu pourras en ajouter plus tard)</span>
+      </p>
+
+      {links.length > 0 && (
+        <ul className="mb-2 space-y-2">
+          {links.map((l) => (
+            <li key={l.id} className="rounded-xl border border-line bg-page/40 p-2.5">
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">{l.name}</span>
+                <label className="flex flex-none items-center gap-1.5 text-[11px] font-semibold text-muted">
+                  <input type="radio" name="new-supplier-primary" className="h-3.5 w-3.5" checked={l.is_primary} onChange={() => setPrimary(l.id)} />
+                  Principal
+                </label>
+                <IconButton label="Retirer le produit" danger onClick={() => onChange(links.filter((x) => x.id !== l.id))}><Svg d={I_TRASH} className="h-3.5 w-3.5" /></IconButton>
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                <input className={inputClass} value={l.supplier_sku} maxLength={100} placeholder="Réf. fournisseur" onChange={(e) => patch(l.id, { supplier_sku: e.target.value })} />
+                <input type="number" min={0} step={1} inputMode="numeric" className={inputClass} value={l.cost_price} placeholder="Prix d'achat" onChange={(e) => patch(l.id, { cost_price: e.target.value })} />
+                <input type="number" min={0} max={365} step={1} inputMode="numeric" className={inputClass} value={l.lead_time_days} placeholder="Délai (j)" onChange={(e) => patch(l.id, { lead_time_days: e.target.value })} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="relative">
+        <div className="relative">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted"><Svg d={I_SEARCH} className="h-4 w-4" /></span>
+          <input
+            type="search" value={q}
+            onChange={(e) => { setQ(e.target.value); setOpen(true) }}
+            onFocus={() => setOpen(true)}
+            placeholder="Lier un produit… (nom)"
+            className={`${inputClass} pl-9`}
+          />
+        </div>
+        {open && term.length > 0 && (
+          <>
+            <button type="button" aria-label="Fermer" className="fixed inset-0 z-10 cursor-default" onClick={() => setOpen(false)} />
+            <ul className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-surface shadow-xl">
+              {found.isLoading && <li className="p-3 text-sm text-muted">Recherche…</li>}
+              {found.isError && <li className="p-3 text-sm text-danger">Recherche impossible.</li>}
+              {!found.isLoading && !found.isError && options.length === 0 && (
+                <li className="p-3 text-sm text-muted">Aucun produit trouvé pour « {term} ».</li>
+              )}
+              {options.slice(0, 12).map((p) => (
+                <li key={p.id}>
+                  <button type="button" onClick={() => add(p)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-black/5">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{p.name}</span>
+                      <span className="block text-xs text-muted">{formatPrice(p.price)}{p.stock !== undefined && ` · stock ${p.stock}`}</span>
+                    </span>
+                    <Svg d={I_PLUS} className="h-4 w-4 flex-none text-primary" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function SupplierForm({ initial, onDone, submitLabel }: { initial: SupplierPayload & { id?: number }; onDone: () => void; submitLabel: string }) {
   const [f, setF] = useState<SupplierPayload>(initial)
+  const [links, setLinks] = useState<LinkDraft[]>([])
+  const isCreate = initial.id === undefined
   const refresh = useRefresh()
   const set = <K extends keyof SupplierPayload>(k: K, v: SupplierPayload[K]) => setF((p) => ({ ...p, [k]: v }))
   const phoneInfo = useMemo(() => {
@@ -91,9 +202,10 @@ function SupplierForm({ initial, onDone, submitLabel }: { initial: SupplierPaylo
   }, [f.phone])
 
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const payload: SupplierPayload = {
         name: f.name.trim(),
+        reference_prefix: f.reference_prefix?.trim() ? f.reference_prefix.trim().toUpperCase() : null,
         contact_name: f.contact_name?.trim() || null,
         email: f.email?.trim() || null,
         phone: f.phone?.trim() ? normalizePhone(f.phone) : null,
@@ -103,24 +215,70 @@ function SupplierForm({ initial, onDone, submitLabel }: { initial: SupplierPaylo
         notes: f.notes?.trim() || null,
         is_active: f.is_active ?? true,
       }
-      return initial.id !== undefined ? suppliersApi.update(initial.id, payload) : suppliersApi.create(payload)
+      if (initial.id !== undefined) {
+        return suppliersApi.update(initial.id, payload)
+      }
+
+      // Creation : on attache ensuite les produits selectionnes (optionnel).
+      const supplier = await suppliersApi.create(payload)
+      let failed = 0
+      for (const l of links) {
+        const cost = l.cost_price.trim() === "" ? null : Number(l.cost_price)
+        const lead = l.lead_time_days.trim() === "" ? null : Number(l.lead_time_days)
+        if (cost !== null && (!Number.isInteger(cost) || cost < 0)) { failed++; continue }
+        if (lead !== null && (!Number.isInteger(lead) || lead < 0)) { failed++; continue }
+        try {
+          await supplierProductsApi.attach(supplier.id, l.slug, {
+            supplier_sku: l.supplier_sku.trim() === "" ? null : l.supplier_sku.trim(),
+            cost_price: cost,
+            lead_time_days: lead,
+            is_primary: l.is_primary,
+          })
+        } catch {
+          failed++
+        }
+      }
+      return { supplier, failed }
     },
-    onSuccess: async () => { toast.success("Fournisseur enregistré."); await refresh(); onDone() },
+    onSuccess: async (res) => {
+      const failed = typeof res === "object" && res !== null && "failed" in res ? res.failed : 0
+      if (failed > 0) {
+        toast.error(`Fournisseur créé, mais ${failed} produit(s) n'ont pas pu être liés.`)
+      } else {
+        toast.success("Fournisseur enregistré.")
+      }
+      await refresh(); onDone()
+    },
     onError: (e) => toast.error(getErrorMessage(e)),
   })
 
   return (
     <form
-      className="space-y-5 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-6"
+      className="space-y-6 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-6"
       onSubmit={(e) => { e.preventDefault(); if (f.name.trim() !== "") save.mutate() }}
     >
-      <Field label="Nom du fournisseur *" hint="Comment tu l'appelles en interne (ex. « Samsung Bénin », « China Telecom »).">
-        <input type="text" className={textInput} value={f.name ?? ""} maxLength={255} placeholder="ex. China Telecom, Samsung Bénin…" onChange={(e) => set("name", e.target.value)} />
-      </Field>
-
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Contact</p>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Identité</p>
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_180px]">
+          <Field label="Nom du fournisseur *" hint="Comment tu l'appelles en interne (ex. « Samsung Bénin », « China Telecom »).">
+            <input type="text" className={textInput} value={f.name ?? ""} maxLength={255} placeholder="ex. China Telecom, Samsung Bénin…" onChange={(e) => set("name", e.target.value)} />
+          </Field>
+          <Field label="Préfixe" hint="Réf. des bons (BC-XXXXX-0001). Vide = auto.">
+            <input
+              type="text"
+              className={textInput}
+              value={f.reference_prefix ?? ""}
+              maxLength={12}
+              placeholder="ex. SAMBEN"
+              onChange={(e) => set("reference_prefix", e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+            />
+          </Field>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-line/70 bg-page/30 p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Contact</p>
+        <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Personne à contacter">
             <input type="text" className={textInput} value={f.contact_name ?? ""} maxLength={255} placeholder="ex. Awa Diop" onChange={(e) => set("contact_name", e.target.value)} />
           </Field>
@@ -146,9 +304,9 @@ function SupplierForm({ initial, onDone, submitLabel }: { initial: SupplierPaylo
         </div>
       </div>
 
-      <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Localisation</p>
-        <div className="grid gap-3 sm:grid-cols-3">
+      <div className="rounded-xl border border-line/70 bg-page/30 p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Localisation</p>
+        <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Adresse">
             <input type="text" className={textInput} value={f.address ?? ""} maxLength={500} placeholder="ex. Rue 10, Immeuble X" onChange={(e) => set("address", e.target.value)} />
           </Field>
@@ -176,11 +334,19 @@ function SupplierForm({ initial, onDone, submitLabel }: { initial: SupplierPaylo
         </div>
       </div>
 
-      <Field label="Notes" hint="Conditions, délais habituels, contact WhatsApp, MOQ…">
-        <textarea rows={2} className={textInput} value={f.notes ?? ""} maxLength={5000} placeholder="ex. Paiement à 30 jours, livraison sous 2 semaines…" onChange={(e) => set("notes", e.target.value)} />
-      </Field>
+      {isCreate && (
+        <div className="rounded-xl border border-line/70 bg-page/30 p-4">
+          <ProductLinkPicker links={links} onChange={setLinks} />
+        </div>
+      )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+      <div>
+        <Field label="Notes" hint="Conditions, délais habituels, contact WhatsApp, MOQ…">
+          <textarea rows={3} className={textInput} value={f.notes ?? ""} maxLength={5000} placeholder="ex. Paiement à 30 jours, livraison sous 2 semaines…" onChange={(e) => set("notes", e.target.value)} />
+        </Field>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
         <label className="flex min-h-[44px] items-center gap-3 text-sm font-medium">
           <input type="checkbox" className="h-5 w-5" checked={f.is_active ?? true} onChange={(e) => set("is_active", e.target.checked)} />
           Fournisseur actif
@@ -436,6 +602,7 @@ function SupplierCard({ supplier, expanded, onToggle }: { supplier: SupplierRow;
             {!supplier.is_active && <Pill tone="neutral">Inactif</Pill>}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            {supplier.reference_prefix && <Pill tone="info">{supplier.reference_prefix}</Pill>}
             <Pill tone={supplier.products_count > 0 ? "info" : "neutral"}>
               <span className="inline-flex items-center gap-1"><Svg d={I_BOX} className="h-3 w-3" />{supplier.products_count} produit{supplier.products_count > 1 ? "s" : ""}</span>
             </Pill>
@@ -488,7 +655,7 @@ function SupplierCard({ supplier, expanded, onToggle }: { supplier: SupplierRow;
       )}
 
       {editing && (
-        <div className="border-t border-line p-4" data-tour="sup-form">
+        <div className="border-t border-line bg-page/30 p-4 sm:p-6" data-tour="sup-form">
           <SupplierForm
             initial={{ ...supplier }}
             submitLabel="Enregistrer"

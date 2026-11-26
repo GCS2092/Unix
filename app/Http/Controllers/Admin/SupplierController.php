@@ -35,6 +35,8 @@ class SupplierController extends Controller
     public function store(Request $request, ActivityLogger $activity): JsonResponse
     {
         $data = $request->validate($this->rules());
+        $data['reference_prefix'] = $data['reference_prefix']
+            ?? Supplier::generateReferencePrefix($data['name']);
         $supplier = Supplier::query()->create($data);
         $activity->log($request->user(), 'supplier.created', $supplier, $data);
 
@@ -43,16 +45,23 @@ class SupplierController extends Controller
 
     public function update(Request $request, Supplier $supplier, ActivityLogger $activity): JsonResponse
     {
-        $data = $request->validate($this->rules(partial: true));
+        $data = $request->validate($this->rules(partial: true, supplier: $supplier));
         $supplier->update($data);
         $activity->log($request->user(), 'supplier.updated', $supplier, $data);
 
         return response()->json(['data' => $this->row($supplier->loadCount('products'))]);
     }
 
-    /** Les liaisons produit_fournisseur et les mouvements de stock sont nettoyes par les cles etrangeres. */
+    /** Les liaisons produit_fournisseur sont nettoyees par la cle etrangere. */
     public function destroy(Request $request, Supplier $supplier, ActivityLogger $activity): JsonResponse
     {
+        // Historique financier ou de stock : on archive (is_active = false) plutot que supprimer.
+        if ($supplier->hasHistory()) {
+            return response()->json([
+                'message' => 'Ce fournisseur a un historique (achats, paiements ou mouvements de stock). Archivez-le (statut inactif) pour conserver les donnees.',
+            ], 422);
+        }
+
         $activity->log($request->user(), 'supplier.deleted', null, [
             'name' => $supplier->name,
             'products_count' => $supplier->products()->count(),
@@ -68,6 +77,7 @@ class SupplierController extends Controller
         return [
             'id' => $s->id,
             'name' => $s->name,
+            'reference_prefix' => $s->reference_prefix,
             'contact_name' => $s->contact_name,
             'email' => $s->email,
             'phone' => $s->phone,
@@ -92,12 +102,13 @@ class SupplierController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function rules(bool $partial = false): array
+    private function rules(bool $partial = false, ?Supplier $supplier = null): array
     {
         $req = $partial ? 'sometimes' : 'required';
 
         return [
             'name' => [$req, 'string', 'max:255'],
+            'reference_prefix' => ['nullable', 'string', 'min:2', 'max:12', 'regex:/^[A-Za-z0-9]+$/', Rule::unique('suppliers', 'reference_prefix')->ignore($supplier?->id)],
             'contact_name' => ['nullable', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],

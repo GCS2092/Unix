@@ -197,6 +197,16 @@ Route::post('/enrollments/{enrollment}/certificate/email', [CertificateControlle
                 Route::delete('suppliers/{supplier}/products/{product}', [\App\Http\Controllers\Admin\SupplierProductController::class, 'detach']);
                 Route::get('products/{product}/suppliers', [\App\Http\Controllers\Admin\ProductSupplierController::class, 'show']);
                 Route::put('products/{product}/suppliers', [\App\Http\Controllers\Admin\ProductSupplierController::class, 'sync']);
+
+                // Achats : bons de commande, receptions, dettes fournisseurs
+                Route::get('supplier-payments/balances', [\App\Http\Controllers\Admin\SupplierPaymentController::class, 'balances'])->name('admin.supplier-payments.balances');
+                Route::post('purchase-orders/{purchaseOrder}/send', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'send'])->name('admin.purchase-orders.send');
+                Route::post('purchase-orders/{purchaseOrder}/cancel', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'cancel'])->name('admin.purchase-orders.cancel');
+                Route::post('purchase-orders/{purchaseOrder}/receipts', [\App\Http\Controllers\Admin\PurchaseReceiptController::class, 'store'])->name('admin.purchase-orders.receipts.store');
+                Route::apiResource('purchase-orders', \App\Http\Controllers\Admin\PurchaseOrderController::class)->names('admin.purchase-orders');
+                Route::get('supplier-payments', [\App\Http\Controllers\Admin\SupplierPaymentController::class, 'index'])->name('admin.supplier-payments.index');
+                Route::post('supplier-payments', [\App\Http\Controllers\Admin\SupplierPaymentController::class, 'store'])->name('admin.supplier-payments.store');
+                Route::delete('supplier-payments/{supplierPayment}', [\App\Http\Controllers\Admin\SupplierPaymentController::class, 'destroy'])->name('admin.supplier-payments.destroy');
                 Route::get('products/{product}/accessories', [\App\Http\Controllers\Admin\ProductAccessoryController::class, 'show']);
                 Route::put('products/{product}/accessories', [\App\Http\Controllers\Admin\ProductAccessoryController::class, 'sync']);
                 Route::get('products/{product}/components', [\App\Http\Controllers\Admin\ProductBundleController::class, 'show']);

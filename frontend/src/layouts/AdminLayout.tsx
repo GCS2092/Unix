@@ -29,6 +29,7 @@ const ICONS: Record<string, string> = {
   products: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8",
   stock: "M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5",
   suppliers: "M1 6h13v11H1zM14 10h4l3 3v4h-7zM5.5 19a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6zM17.5 19a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6z",
+  purchases: "M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0",
   orders: "M6 7h12l-1 13H7L6 7zM9 7a3 3 0 016 0",
   payments: "M3 7h18v12H3zM3 11h18M7 15h3",
   invoices: "M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6",
@@ -64,6 +65,7 @@ const GROUPS: Record<AdminSpace, NavGroup[]> = {
       links: [
         { to: P.shop.products, key: "products", label: "Produits" },
         { to: P.shop.suppliers, key: "suppliers", label: "Fournisseurs" },
+        { to: P.shop.purchases, key: "purchases", label: "Achats" },
         { to: P.shop.stock, key: "stock", label: "Stock" },
         { to: P.shop.orders, key: "orders", label: "Commandes" },
         { to: P.shop.payments, key: "payments", label: "Paiements" },
