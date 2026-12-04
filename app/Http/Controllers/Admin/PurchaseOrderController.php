@@ -5,10 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PurchaseOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\PurchaseOrder;
+use App\Notifications\PurchaseOrderSentNotification;
 use App\Services\ActivityLogger;
+use App\Services\PurchaseOrderPdf;
 use App\Services\PurchasingService;
+use App\Services\ShopSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 
 class PurchaseOrderController extends Controller
@@ -156,9 +161,45 @@ class PurchaseOrderController extends Controller
     public function send(Request $request, PurchaseOrder $purchaseOrder, PurchasingService $purchasing, ActivityLogger $activity): JsonResponse
     {
         $po = $purchasing->send($purchaseOrder);
-        $activity->log($request->user(), 'purchase_order.sent', $po, ['reference' => $po->reference]);
+        $emailed = $this->notifySupplier($po, $request);
+        $activity->log($request->user(), 'purchase_order.sent', $po, ['reference' => $po->reference, 'emailed' => $emailed]);
 
-        return response()->json(['data' => $this->detail($po->loadMissing(['supplier', 'creator', 'items.product']))]);
+        return response()->json([
+            'data' => $this->detail($po->loadMissing(['supplier', 'creator', 'items.product'])),
+            'meta' => ['emailed' => $emailed],
+        ]);
+    }
+
+    /** E-mail au fournisseur avec le PDF joint. Ne bloque jamais le passage a "envoye". */
+    private function notifySupplier(PurchaseOrder $po, Request $request): string
+    {
+        $email = trim((string) ($po->supplier?->email ?? ''));
+        if ($email === '') {
+            return 'no_email';
+        }
+
+        try {
+            $lang = $request->user()?->locale === 'en' ? 'en' : 'fr';
+            Notification::route('mail', $email)->notify(new PurchaseOrderSentNotification($po, $lang));
+
+            return 'queued';
+        } catch (\Throwable $e) {
+            report($e);
+
+            return 'failed';
+        }
+    }
+
+    /** Renvoi a la demande de l'e-mail fournisseur avec le PDF joint. */
+    public function email(Request $request, PurchaseOrder $purchaseOrder): JsonResponse
+    {
+        $po = $purchaseOrder->loadMissing(['supplier', 'creator', 'items.product']);
+        $emailed = $this->notifySupplier($po, $request);
+
+        return response()->json([
+            'data' => $this->detail($po),
+            'meta' => ['emailed' => $emailed],
+        ]);
     }
 
     public function cancel(Request $request, PurchaseOrder $purchaseOrder, PurchasingService $purchasing, ActivityLogger $activity): JsonResponse
@@ -167,6 +208,19 @@ class PurchaseOrderController extends Controller
         $activity->log($request->user(), 'purchase_order.cancelled', $po, ['reference' => $po->reference]);
 
         return response()->json(['data' => $this->detail($po->loadMissing(['supplier', 'creator', 'items.product']))]);
+    }
+
+    public function pdf(Request $request, PurchaseOrder $purchaseOrder, PurchaseOrderPdf $pdfs): Response
+    {
+        $po = $purchaseOrder->loadMissing([
+            'supplier', 'creator', 'items.product', 'receipts.items', 'receipts.user:id,name', 'payments',
+        ]);
+        $lang = $request->user()?->locale === 'en' ? 'en' : 'fr';
+
+        return response($pdfs->output($po, $lang), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$pdfs->filename($po).'"',
+        ]);
     }
 
     /** @return array<string, mixed> */
@@ -244,6 +298,7 @@ class PurchaseOrderController extends Controller
                 'created_by' => $p->creator?->name,
             ])->values(),
             'received_amount' => $po->receivedAmount(),
+            'seller' => app(ShopSettings::class)->seller(),
             'editable' => $po->status === PurchaseOrderStatus::Draft,
         ];
     }

@@ -15,6 +15,7 @@
       "orders": { "title": "Orders", "text": "Confirm payments and move deliveries forward. The orange badge shows orders to process." },
       "products": { "title": "Products", "text": "Create and edit your products, photos and prices. Publish or hide them." },
       "suppliers": { "title": "Suppliers", "text": "Manage your suppliers and the products they supply." },
+      "purchases": { "title": "Purchases", "text": "Purchase orders, stock receipts and supplier debts." },
       "stock": { "title": "Stock", "text": "Track levels, restock and review the history of movements." },
       "invoices": { "title": "Invoices", "text": "Find and download invoices for paid orders." },
       "settings": { "title": "Settings", "text": "Pickup and delivery fees, low-stock threshold and messages to customers." },

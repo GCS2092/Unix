@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { adminApi } from "../../api/admin"
 import type { InvoiceRow, InvoiceStatus } from "../../api/admin"
+import { purchaseOrdersApi, type PurchaseOrderRow, type PurchaseOrderStatus } from "../../api/purchases"
 import { saveBlob } from "../../lib/download"
 import { adminPaths } from "../../lib/adminPaths"
 
@@ -85,6 +86,13 @@ export default function AdminInvoicesPage() {
     staleTime: 0,
   })
 
+  const bons = useQuery({
+    queryKey: ["admin-invoice-purchase-orders"],
+    queryFn: () => purchaseOrdersApi.list({}),
+    staleTime: 30_000,
+  })
+  const bonRows = bons.data?.data ?? []
+
   const rows = list.data?.data ?? []
   const s = list.data?.summary
   const allOnPage = rows.length > 0 && rows.every((r) => selected.includes(r.id))
@@ -137,12 +145,32 @@ export default function AdminInvoicesPage() {
       setBusy(null)
     }
   }
+
+  async function downloadBon(o: PurchaseOrderRow) {
+    setBusy(`bon-${o.id}`)
+    setError("")
+    try {
+      const res = await purchaseOrdersApi.pdf(o.id)
+      saveBlob(res.data, `${o.reference}.pdf`)
+    } catch (e) {
+      setError(await errText(e))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  function bonTone(status: PurchaseOrderStatus): string {
+    if (status === "received") return "bg-success/10 text-success"
+    if (status === "cancelled" || status === "draft") return "bg-muted/10 text-muted"
+    return "bg-accent/10 text-accent"
+  }
+
   const hasFilter = Boolean(q || status || from || to)
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold sm:text-2xl">Factures</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Factures et bons</h1>
         <div data-tour="iv-zip" className="flex flex-wrap gap-2">
           <Btn disabled={selected.length === 0 || busy !== null} onClick={() => void downloadZip(selected)}>
             {busy === "zip" ? "Préparation…" : `Télécharger la sélection (${selected.length})`}
@@ -196,62 +224,108 @@ export default function AdminInvoicesPage() {
         </p>
       )}
 
-      {list.isLoading && <p className="py-8 text-center text-muted">Chargement…</p>}
-      {list.error && (
-        <p role="alert" className="py-4 text-danger">
-          Impossible de charger les factures.{" "}
-          <button type="button" className="font-semibold underline" onClick={() => void list.refetch()}>Réessayer</button>
-        </p>
-      )}
-      {list.data && rows.length === 0 && <p className="py-8 text-center text-muted">Aucune facture ne correspond.</p>}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+        <div className="min-w-0">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold">Factures clients</h2>
+            {s && <span className="text-xs text-muted">{s.count} facture{s.count > 1 ? "s" : ""}</span>}
+          </div>
 
-      {rows.length > 0 && (
-        <>
-        <label className="mb-3 flex min-h-[44px] items-center gap-3 text-sm font-semibold">
-          <input type="checkbox" className="h-5 w-5" checked={allOnPage} onChange={togglePage} />
-          Sélectionner la page
-        </label>
-        <ul className="space-y-3">
-          {rows.map((r) => (
-            <li key={r.id} className="rounded-card border border-line bg-surface p-3.5 shadow-card">
-              <div className="flex items-start justify-between gap-3">
-                <label className="flex min-w-0 items-center gap-3">
-                  <input type="checkbox" className="h-5 w-5 shrink-0" checked={selected.includes(r.id)} onChange={() => toggle(r.id)} aria-label={`Sélectionner ${r.number}`} />
-                  <span className="min-w-0">
-                    <span className="block truncate font-mono text-xs font-semibold">{r.number}</span>
-                    <span className="block text-xs text-muted">{r.issued_at ? new Date(r.issued_at).toLocaleDateString(locale) : "—"}</span>
-                  </span>
-                </label>
-                <span className={`inline-block shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${r.status === "cancelled" ? "bg-danger/10 text-danger" : "bg-success/10 text-success"}`}>
-                  {r.status === "cancelled" ? "Annulée" : "Émise"}
-                </span>
-              </div>
-              <div className="mt-3 flex items-end justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{r.customer_name ?? "—"}</p>
-                  <p className="truncate text-xs text-muted">{r.customer_email ?? ""}</p>
-                </div>
-                <p className="money shrink-0 text-right font-bold">{money(r.total, r.currency, locale)}</p>
-              </div>
-              <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
-                {r.order_id
-                  ? <Link to={`/admin/boutique/commandes?q=${r.order_id}`} className="text-sm font-semibold text-primary hover:underline">Commande #{r.order_id}</Link>
-                  : <Link to={adminPaths.formation.payments} className="text-sm font-semibold text-primary hover:underline">Formation{r.course_title ? ` · ${r.course_title}` : ""}</Link>}
-                <span className="inline-flex flex-wrap items-center justify-end gap-2"><Btn disabled={busy !== null} onClick={() => void downloadOne(r)}>{busy === `pdf-${r.id}` ? "…" : "PDF"}</Btn>{cns(r).map((c) => <Btn key={c.id} disabled={busy !== null} onClick={() => void downloadCredit(c)}>{"Avoir " + c.number.slice(-6)}</Btn>)}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-        </>
-      )}
+          {list.isLoading && <p className="py-8 text-center text-muted">Chargement…</p>}
+          {list.error && (
+            <p role="alert" className="py-4 text-danger">
+              Impossible de charger les factures.{" "}
+              <button type="button" className="font-semibold underline" onClick={() => void list.refetch()}>Réessayer</button>
+            </p>
+          )}
+          {list.data && rows.length === 0 && <p className="py-8 text-center text-muted">Aucune facture ne correspond.</p>}
 
-      {list.data && list.data.meta.last_page > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-3 text-sm">
-          <Btn disabled={list.data.meta.current_page <= 1} onClick={() => setPage(list.data.meta.current_page - 1)}>Précédent</Btn>
-          <span className="text-muted">Page {list.data.meta.current_page} / {list.data.meta.last_page}</span>
-          <Btn disabled={list.data.meta.current_page >= list.data.meta.last_page} onClick={() => setPage(list.data.meta.current_page + 1)}>Suivant</Btn>
+          {rows.length > 0 && (
+            <>
+            <label className="mb-3 flex min-h-[44px] items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" className="h-5 w-5" checked={allOnPage} onChange={togglePage} />
+              Sélectionner la page
+            </label>
+            <ul data-tour="iv-table" className="space-y-3">
+              {rows.map((r) => (
+                <li key={r.id} className={`rounded-card border border-line border-l-4 bg-surface p-3.5 shadow-card ${r.status === "cancelled" ? "border-l-danger" : "border-l-success"}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <label className="flex min-w-0 items-center gap-3">
+                      <input type="checkbox" className="h-5 w-5 shrink-0" checked={selected.includes(r.id)} onChange={() => toggle(r.id)} aria-label={`Sélectionner ${r.number}`} />
+                      <span className="min-w-0">
+                        <span className="block truncate font-mono text-xs font-semibold">{r.number}</span>
+                        <span className="block text-xs text-muted">{r.issued_at ? new Date(r.issued_at).toLocaleDateString(locale) : "—"}</span>
+                      </span>
+                    </label>
+                    <span className={`inline-block shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${r.status === "cancelled" ? "bg-danger/10 text-danger" : "bg-success/10 text-success"}`}>
+                      {r.status === "cancelled" ? "Annulée" : "Émise"}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{r.customer_name ?? "—"}</p>
+                      <p className="truncate text-xs text-muted">{r.customer_email ?? ""}</p>
+                    </div>
+                    <p className="money shrink-0 text-right font-bold">{money(r.total, r.currency, locale)}</p>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+                    {r.order_id
+                      ? <Link to={`/admin/boutique/commandes?q=${r.order_id}`} className="text-sm font-semibold text-primary hover:underline">Commande #{r.order_id}</Link>
+                      : <Link to={adminPaths.formation.payments} className="text-sm font-semibold text-primary hover:underline">Formation{r.course_title ? ` · ${r.course_title}` : ""}</Link>}
+                    <span className="inline-flex flex-wrap items-center justify-end gap-2"><Btn disabled={busy !== null} onClick={() => void downloadOne(r)}>{busy === `pdf-${r.id}` ? "…" : "PDF"}</Btn>{cns(r).map((c) => <Btn key={c.id} disabled={busy !== null} onClick={() => void downloadCredit(c)}>{"Avoir " + c.number.slice(-6)}</Btn>)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            </>
+          )}
+
+          {list.data && list.data.meta.last_page > 1 && (
+            <div className="mt-4 flex items-center justify-center gap-3 text-sm">
+              <Btn disabled={list.data.meta.current_page <= 1} onClick={() => setPage(list.data.meta.current_page - 1)}>Précédent</Btn>
+              <span className="text-muted">Page {list.data.meta.current_page} / {list.data.meta.last_page}</span>
+              <Btn disabled={list.data.meta.current_page >= list.data.meta.last_page} onClick={() => setPage(list.data.meta.current_page + 1)}>Suivant</Btn>
+            </div>
+          )}
         </div>
-      )}
+
+        <aside data-tour="iv-bons" className="h-fit rounded-card border border-line bg-surface p-4 shadow-card xl:sticky xl:top-4">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold">Bons de commande</h2>
+              <p className="text-xs text-muted">PDF des bons fournisseurs — séparé des factures clients.</p>
+            </div>
+            <Link to="/admin/boutique/achats" className="text-sm font-semibold text-primary hover:underline">Voir tous les bons</Link>
+          </div>
+
+          {bons.isLoading && <p className="py-6 text-center text-muted">Chargement des bons…</p>}
+          {bons.data && bonRows.length === 0 && <p className="py-6 text-center text-muted">Aucun bon de commande.</p>}
+
+          {bonRows.length > 0 && (
+            <ul className="space-y-3">
+              {bonRows.map((o) => (
+                <li key={o.id} className="rounded-xl border border-line bg-page/50 p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-mono text-xs font-semibold">{o.reference}</p>
+                      <p className="truncate text-sm font-medium">{o.supplier?.name ?? "—"}</p>
+                      <p className="text-xs text-muted">{o.order_date ? new Date(o.order_date).toLocaleDateString(locale) : "—"}</p>
+                    </div>
+                    <span className={`inline-block shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${bonTone(o.status)}`}>{o.status_label}</span>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+                    <p className="money font-bold">{money(o.total_amount, "XOF", locale)}</p>
+                    <span className="inline-flex items-center gap-2">
+                      <Btn disabled={busy !== null} onClick={() => void downloadBon(o)}>{busy === `bon-${o.id}` ? "…" : "PDF"}</Btn>
+                      <Link to={`/admin/boutique/achats/${o.id}/bon`} className="text-sm font-semibold text-primary hover:underline">Bon</Link>
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
+      </div>
     </div>
   )
 }

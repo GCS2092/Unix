@@ -63,28 +63,74 @@
       "list": { "title": "La liste", "text": "Chaque produit avec son prix, son stock et son statut Publié ou Brouillon." },
       "edit": { "title": "Actions", "text": "Modifier, Publier ou Masquer, Supprimer. Le stock se modifie depuis la page Stock." },
       "form": { "title": "Formulaire produit", "text": "Laissez l'anglais vide pour afficher la version française. Cochez « Publié » pour rendre le produit visible dans la boutique." },
-      "suppliers": { "title": "Fournisseurs du produit", "text": "À l'étape Détails : liez ce produit à ses fournisseurs avec référence, prix d'achat, délai et fournisseur principal. Gérez la liste complète depuis la page Fournisseurs." }
+      "suppliers": { "title": "Fournisseurs du produit", "text": "À l'étape Détails : la liste des fournisseurs liés est à gauche ; cliquez-en un pour modifier référence, prix d'achat et délai à droite, et définir le fournisseur principal. Gérez la liste complète depuis la page Fournisseurs." }
     },
     "admin_shop_suppliers": {
-      "intro": { "title": "Fournisseurs", "text": "Vos sources d'approvisionnement : qui fournit quoi, à quel prix et sous quel délai." },
-      "add": { "title": "Nouveau fournisseur", "text": "Créez une fiche fournisseur : nom, contact, e-mail, téléphone, adresse et notes. Elle devient disponible dans la fiche de chaque produit." },
-      "cards": { "title": "Les fiches", "text": "Chaque carte résume le fournisseur et ses coordonnées. Ouvrez « Produits » pour voir ce qu'il fournit (référence, prix d'achat, délai) et modifiez ou supprimez depuis les icônes." },
-      "link": { "title": "Lier aux produits", "text": "L'association se fait depuis la fiche produit : étape Détails → Fournisseurs. Le fournisseur « principal » sert de référence pour les réapprovisionnements, qui restent tracés dans le journal de stock." }
+      "intro": { "title": "Fournisseurs", "text": "Vue liste + fiche : à gauche la recherche et les fournisseurs, à droite les coordonnées, les produits liés, les derniers bons et le reste à payer." },
+      "stats": { "title": "Les compteurs", "text": "Total, actifs, produits liés et reste à payer agrégé depuis les dettes fournisseurs." },
+      "filters": { "title": "Recherche et statut", "text": "Cherchez par nom, contact, e-mail, téléphone, ville, pays ou préfixe, puis affinez avec Tous, Actifs ou Inactifs." },
+      "add": { "title": "Nouveau fournisseur", "text": "Ouvre le formulaire dans un panneau latéral. Le nom est obligatoire ; tout le reste peut être complété plus tard." },
+      "form_info": { "title": "La fiche fournisseur", "text": "Renseignez l'identité, le contact, la localisation et les notes. Le préfixe des bons est généré automatiquement s'il est vide : il sert aux références BC-XXXX-0001. Laissez « Fournisseur actif » coché pour qu'il soit proposé dans les choix." },
+      "form": { "title": "Le formulaire fournisseur", "text": "Identité, contact, localisation, notes et statut actif. À la création, la section « Produits fournis » permet déjà de lier des produits avec référence, prix d'achat et délai ; le premier devient principal." },
+      "cards": { "title": "La liste", "text": "Chaque ligne montre l'avatar, le nom, la localisation, le point de statut et le nombre de produits. Cliquez une ligne pour ouvrir sa fiche à droite." },
+      "detail": { "title": "La fiche", "text": "Coordonnées, solde éventuel, actions Modifier et Nouveau bon, puis les produits fournis et les derniers bons de commande." },
+      "products": { "title": "Produits (n)", "text": "Le tableau permet d'éditer référence, prix d'achat et délai directement. « Principal » désigne le fournisseur par défaut de ce produit ; la corbeille délie." },
+      "orders": { "title": "Bons de commande", "text": "Les plus récents pour ce fournisseur : référence, date, statut et montant. « Voir tout » ouvre Achats filtré sur ce fournisseur ; « Nouveau bon » ouvre directement le formulaire." },
+      "note": { "title": "Autre point d'entrée", "text": "Les mêmes liaisons peuvent aussi se gérer depuis la fiche produit, étape Détails → Fournisseurs. Ici, la vue part du fournisseur." }
+    },
+    "admin_shop_purchases": {
+      "intro": { "title": "Achats fournisseurs", "text": "Gérez le cycle complet : brouillon, bon envoyé, réceptions partielles ou totales, puis dettes et paiements. Chaque réception validée met le stock à jour et apparaît dans le journal." },
+      "tabs": { "title": "Deux onglets", "text": "« Bons de commande » liste et détaille les achats. « Dettes et paiements » affiche les soldes par fournisseur et l'historique des paiements." },
+      "new": { "title": "Nouveau bon", "text": "Ouvre le formulaire dans un panneau latéral. Il crée un brouillon : il n'engage pas encore de dette, elle apparaît quand vous envoyez le bon." },
+      "form": { "title": "Remplir le bon", "text": "Dans le panneau : fournisseur actif, dates et produits. Prix d'achat et référence fournisseur sont repris de la fiche fournisseur quand renseignés. Quantités entières d'au moins 1 ; total estimé." },
+      "kpi": { "title": "Les compteurs", "text": "Brouillons, Envoyés, Réception partielle et Reçus sont des filtres : cliquez une carte pour n'afficher que ce statut." },
+      "filters": { "title": "Rechercher et filtrer", "text": "Cherchez par référence ou nom de fournisseur, puis combinez statut et fournisseur. « Réinitialiser » efface tout." },
+      "list": { "title": "Les bons en cartes", "text": "À gauche, chaque bon est une carte : référence, fournisseur, dates, montant, statut et avancement des quantités." },
+      "open": { "title": "Choisir un bon", "text": "Cliquez une carte à gauche : son détail s'ouvre dans le volet de droite." },
+      "detail": { "title": "Le détail du bon", "text": "Le volet de droite montre le fournisseur, le montant total et la part reçue, les dates, le créateur, les notes, le tableau des lignes et l'historique des réceptions." },
+      "stepper": { "title": "L'avancement", "text": "Brouillon → Envoyé → Reçu. Une réception partielle affiche « Réception partielle » ; un bon annulé est signalé à part." },
+      "actions": { "title": "Les actions du bon", "text": "Un brouillon peut être modifié, supprimé, envoyé ou annulé. « Envoyer » passe le bon à « Envoyé » et, si le fournisseur a un e-mail, envoie automatiquement le PDF en pièce jointe. Dans le détail : « PDF » télécharge le bon, « Renvoyer l’e-mail » renvoie le PDF par mail en cas d’échec, et « WhatsApp » ouvre un message pré-rempli si le fournisseur a un téléphone. Un bon envoyé peut être annulé ou réceptionné ; une réception partielle peut encore être réceptionnée. Seul un brouillon est modifiable ou supprimable." },
+      "print": { "title": "Bon à imprimer", "text": "Ouvre la version papier du bon : en-tête société, fournisseur, lignes, réceptions et zones de signature. Depuis cette feuille on peut aussi télécharger le PDF et envoyer par e-mail ou WhatsApp. Le guide de cette page explique aussi ces envois." },
+      "receive": { "title": "Réceptionner", "text": "Disponible sur un bon envoyé ou partiellement reçu. Saisissez uniquement ce qui est réellement arrivé, sans dépasser le reste. « Tout recevoir » pré-remplit le maximum. La validation ajoute les unités au stock et au journal ; le bon devient « Réception partielle » ou « Reçu »." },
+      "debt_kpi": { "title": "Dettes fournisseurs", "text": "Total commandé, total payé et reste à payer. Les montants engagent les bons envoyés, partiellement reçus ou reçus ; brouillons et annulés n'y comptent pas." },
+      "payment": { "title": "Paiement fournisseur", "text": "Enregistre un règlement. Vous pouvez le lier à un bon précis ou choisir « Paiement global » pour une avance ou un règlement groupé. « Solder la dette » remplit le montant restant." },
+      "payment_form": { "title": "La fiche paiement", "text": "Fournisseur et montant entier sont obligatoires. Ajoutez date, moyen de paiement et note si utile. Le bon proposé ne contient que les bons encore ouverts ; supprimez un paiement par la corbeille pour recalculer le solde." },
+      "balances": { "title": "Soldes par fournisseur", "text": "Chaque carte compare le total commandé, le total payé et le solde. Un solde positif est une dette ; un solde négatif est une avance chez le fournisseur." },
+      "payments": { "title": "Derniers paiements", "text": "Montant, fournisseur, date, bon lié ou « paiement global », moyen, auteur et note. La corbeille supprime le paiement après confirmation et met le solde à jour." }
+    },
+    "admin_shop_purchase_order": {
+      "intro": { "title": "Bon de commande imprimable", "text": "La feuille à envoyer ou imprimer pour un bon d'achat : identité de votre société, fournisseur, lignes, totaux, réceptions et signatures. Le PDF se télécharge depuis la section d'envoi." },
+      "toolbar": { "title": "Actions écran", "text": "« Retour aux achats » ramène à la liste. La case « Afficher les quantités reçues » n'apparaît que si quelque chose a déjà été réceptionné. « Imprimer » ouvre l'impression navigateur ; la barre disparaît sur le papier." },
+      "send": { "title": "Envoyer le bon", "text": "« Télécharger PDF » génère le bon en fichier. « E-mail » ouvre un message pré-rempli à l'adresse du fournisseur ; « WhatsApp » ouvre wa.me avec le même texte si le fournisseur a un téléphone ; « Copier le message » met le texte dans le presse-papiers." },
+      "header": { "title": "En-tête du bon", "text": "Logo et coordonnées légales de votre société à gauche ; titre, référence et statut à droite. La bande de dates indique émission, livraison prévue, créateur et nombre d'articles." },
+      "parties": { "title": "Fournisseur et livraison", "text": "Le cadre fournisseur reprend ses coordonnées enregistrées. « Livrer à » affiche votre adresse de livraison légale." },
+      "lines": { "title": "Les lignes", "text": "Désignation, quantité, prix unitaire et total. Si des réceptions existent, les colonnes Reçu et Reste peuvent être affichées, avec la référence fournisseur sous le nom du produit." },
+      "total": { "title": "Montant total", "text": "La somme des lignes est encadrée en bas. Les notes du bon, s'il y en a, apparaissent juste après." },
+      "receipts": { "title": "Réceptions", "text": "Visible seulement si des marchandises ont été reçues et que la case est cochée : date, personne, note et nombre d'unités de chaque réception." },
+      "signatures": { "title": "Conditions et signatures", "text": "Le fournisseur est invité à confirmer disponibilité et délai. Deux cadres attendent le nom, la date et la signature : « Établi par » et « Bon pour accord (fournisseur) »." }
     },
     "admin_shop_stock": {
-      "intro": { "title": "Gestion du stock", "text": "Suivez les niveaux, corrigez les écarts et gardez l'historique de chaque mouvement." },
-      "kpi": { "title": "Chiffres clés", "text": "Produits, unités, valeur du stock, stock bas, épuisés, et unités réservées par des commandes en attente." },
-      "tabs": { "title": "Deux vues", "text": "Inventaire (l'état actuel) et Journal des mouvements (l'historique, filtrable par motif, date et produit)." },
-      "search": { "title": "Recherche", "text": "Retrouvez un produit par son nom." },
-      "filters": { "title": "Filtres", "text": "Stock bas, Épuisés, Avec réservations, Non publiés." },
-      "actions": { "title": "Actions par produit", "text": "Ajuster : réapprovisionnement, casse, inventaire ou correction. Historique : les mouvements du produit. Masquer ou Publier : sa visibilité sur le site." }
+      "intro": { "title": "Gestion du stock", "text": "Suivez les quantités disponibles et réservées, corrigez les écarts et gardez l'historique de chaque mouvement. Les réceptions fournisseurs y apparaissent avec le nom du fournisseur." },
+      "kpi": { "title": "Chiffres clés", "text": "Produits, unités, valeur, stock bas, épuisés et unités réservées. Cliquez les cartes Stock bas ou Épuisés pour filtrer ; les alertes signalent aussi les commandes payées sans stock et les produits publiés épuisés." },
+      "tabs": { "title": "Deux vues", "text": "« Inventaire » montre l'état actuel des produits. « Journal des mouvements » liste l'historique, filtrable par motif, date et produit." },
+      "tools": { "title": "Importer et exporter", "text": "« Importer » ouvre le panneau Excel/CSV. « Exporter en CSV » n'apparaît que dans l'inventaire et télécharge la liste filtrée." },
+      "search": { "title": "Recherche", "text": "Retrouvez un produit par son nom dans l'inventaire." },
+      "filters": { "title": "Filtres", "text": "Tous, Stock bas, Épuisés, Avec réservations et Non publiés. Les compteurs entre parenthèses suivent la configuration du seuil." },
+      "list": { "title": "La liste des produits", "text": "Cartes sur mobile, tableau sur grand écran : image, prix, stock, réservé, valeur, état et visibilité. Cliquez le nombre de stock pour corriger rapidement la quantité comptée." },
+      "actions": { "title": "Actions par produit", "text": "« Ajuster » ouvre les motifs de mouvement. « Historique » ouvre le journal filtré sur ce produit. « Fiche » mène à la page produit. L'interrupteur masque ou publie le produit sans changer son stock." },
+      "adjust": { "title": "Ajuster le stock", "text": "Réapprovisionnement ajoute des unités et peut nommer un fournisseur ; Casse / perte retire des unités ; Inventaire remplace le stock par la quantité comptée ; Correction accepte + ou − mais exige une note. Vérifiez « Stock après » avant d'enregistrer." },
+      "journal": { "title": "Le journal", "text": "Chaque entrée montre la date, le produit, le motif, la variation, le stock après et le détail : fournisseur pour une réception, commande pour une vente, auteur et note." },
+      "journal_filters": { "title": "Filtrer le journal", "text": "Choisissez un motif, une date de début et une date de fin. « Réinitialiser les filtres » retire aussi le filtre produit ouvert depuis « Historique »." },
+      "journal_totals": { "title": "Totaux de la page", "text": "Ces pastilles additionnent seulement les mouvements visibles sur la page courante : entrées positives et sorties négatives." },
+      "journal_list": { "title": "Lire un mouvement", "text": "Le détail peut contenir le nom du fournisseur, un lien vers la commande, l'auteur et la note. « Stock après » permet de contrôler le résultat de chaque opération." }
     },
     "admin_shop_invoices": {
-      "intro": { "title": "Factures", "text": "Les factures des commandes payées." },
+      "intro": { "title": "Factures et bons", "text": "Les factures des commandes payées, puis une section séparée pour les bons de commande fournisseurs et leurs PDF." },
       "kpi": { "title": "Résumé", "text": "Nombre de factures, émises, annulées et montant émis." },
       "filters": { "title": "Filtres", "text": "Recherche, statut et période." },
       "zip": { "title": "Téléchargements", "text": "Téléchargez la sélection, ou tout le résultat filtré en ZIP dans la limite indiquée." },
-      "table": { "title": "La liste", "text": "Cochez des factures pour les grouper, ouvrez la commande liée ou téléchargez un PDF." }
+      "table": { "title": "Les factures clients", "text": "Le volet de gauche liste les factures : cochez pour grouper, ouvrez la commande liée ou téléchargez un PDF." },
+      "bons": { "title": "Bons de commande", "text": "Le volet de droite liste les bons fournisseurs en cartes. « PDF » télécharge le bon, « Bon » ouvre la feuille imprimable, et « Voir tous les bons » mène à Achats." }
     },
     "admin_formation_dashboard": {
       "add": { "title": "Ajouter un étudiant", "text": "Crée ou retrouve un compte par e-mail, lui donne l'accès aux formations et peut l'inscrire à une formation." },

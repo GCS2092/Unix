@@ -203,6 +203,8 @@ Route::post('/enrollments/{enrollment}/certificate/email', [CertificateControlle
                 Route::post('purchase-orders/{purchaseOrder}/send', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'send'])->name('admin.purchase-orders.send');
                 Route::post('purchase-orders/{purchaseOrder}/cancel', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'cancel'])->name('admin.purchase-orders.cancel');
                 Route::post('purchase-orders/{purchaseOrder}/receipts', [\App\Http\Controllers\Admin\PurchaseReceiptController::class, 'store'])->name('admin.purchase-orders.receipts.store');
+                Route::get('purchase-orders/{purchaseOrder}/pdf', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'pdf'])->name('admin.purchase-orders.pdf');
+                Route::post('purchase-orders/{purchaseOrder}/email', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'email'])->name('admin.purchase-orders.email');
                 Route::apiResource('purchase-orders', \App\Http\Controllers\Admin\PurchaseOrderController::class)->names('admin.purchase-orders');
                 Route::get('supplier-payments', [\App\Http\Controllers\Admin\SupplierPaymentController::class, 'index'])->name('admin.supplier-payments.index');
                 Route::post('supplier-payments', [\App\Http\Controllers\Admin\SupplierPaymentController::class, 'store'])->name('admin.supplier-payments.store');

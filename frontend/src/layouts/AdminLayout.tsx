@@ -69,7 +69,7 @@ const GROUPS: Record<AdminSpace, NavGroup[]> = {
         { to: P.shop.stock, key: "stock", label: "Stock" },
         { to: P.shop.orders, key: "orders", label: "Commandes" },
         { to: P.shop.payments, key: "payments", label: "Paiements" },
-        { to: P.shop.invoices, key: "invoices", label: "Factures" },
+        { to: P.shop.invoices, key: "invoices", label: "Factures et bons" },
         { to: P.shop.customers, key: "customers", label: "Clients" },
       ],
     },

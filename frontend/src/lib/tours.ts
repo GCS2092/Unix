@@ -96,18 +96,53 @@ export const TOURS: Record<string, TourDef> = {
     x("admin_shop_products", "edit", "pr-edit"), x("admin_shop_products", "form", "pr-form"),
     x("admin_shop_products", "suppliers", "pr-suppliers"),
   ]),
-  admin_shop_suppliers: mk("admin_shop_suppliers", [
-    x("admin_shop_suppliers", "intro"), x("admin_shop_suppliers", "add", "sup-add"),
-    x("admin_shop_suppliers", "cards", "sup-cards"), x("admin_shop_suppliers", "link"),
-    nav("suppliers"),
+  admin_shop_suppliers: {
+    ...mk("admin_shop_suppliers", [
+      x("admin_shop_suppliers", "intro"), x("admin_shop_suppliers", "stats", "sup-stats"),
+      x("admin_shop_suppliers", "filters", "sup-filters"), x("admin_shop_suppliers", "add", "sup-add"),
+      x("admin_shop_suppliers", "form_info"), x("admin_shop_suppliers", "form", "sup-form"),
+      x("admin_shop_suppliers", "cards", "sup-cards"), x("admin_shop_suppliers", "detail", "sup-detail"),
+      x("admin_shop_suppliers", "products", "sup-products"), x("admin_shop_suppliers", "orders", "sup-orders"),
+      x("admin_shop_suppliers", "note", "sup-note"), nav("suppliers"),
+    ]),
+    version: 3,
+  },
+  admin_shop_purchases: mk("admin_shop_purchases", [
+    x("admin_shop_purchases", "intro"), x("admin_shop_purchases", "tabs", "po-tabs"),
+    x("admin_shop_purchases", "new", "po-new"), x("admin_shop_purchases", "form", "po-form"),
+    x("admin_shop_purchases", "kpi", "po-kpi"), x("admin_shop_purchases", "filters", "po-filters"),
+    x("admin_shop_purchases", "list", "po-list"), x("admin_shop_purchases", "open"),
+    x("admin_shop_purchases", "detail", "po-detail"), x("admin_shop_purchases", "stepper", "po-stepper"),
+    x("admin_shop_purchases", "actions", "po-actions"), x("admin_shop_purchases", "print", "po-print"),
+    x("admin_shop_purchases", "receive", "po-receive"),
+    x("admin_shop_purchases", "debt_kpi", "dt-kpi"), x("admin_shop_purchases", "payment", "dt-payment"),
+    x("admin_shop_purchases", "payment_form", "dt-form"), x("admin_shop_purchases", "balances", "dt-balances"),
+    x("admin_shop_purchases", "payments", "dt-payments"), nav("purchases"),
   ]),
-  admin_shop_stock: mk("admin_shop_stock", [
-    x("admin_shop_stock", "intro"), x("admin_shop_stock", "kpi", "sk-kpi"), x("admin_shop_stock", "tabs", "sk-tabs"),
-    x("admin_shop_stock", "search", "sk-search"), x("admin_shop_stock", "filters", "sk-filters"), x("admin_shop_stock", "actions", "sk-actions"),
+  admin_shop_purchase_order: mk("admin_shop_purchase_order", [
+    x("admin_shop_purchase_order", "intro"), x("admin_shop_purchase_order", "toolbar", "po-print-toolbar"),
+    x("admin_shop_purchase_order", "send", "po-send"),
+    x("admin_shop_purchase_order", "header", "po-print-header"), x("admin_shop_purchase_order", "parties", "po-print-parties"),
+    x("admin_shop_purchase_order", "lines", "po-print-lines"), x("admin_shop_purchase_order", "total", "po-print-total"),
+    x("admin_shop_purchase_order", "receipts", "po-print-receipts"), x("admin_shop_purchase_order", "signatures", "po-print-signatures"),
+    nav("purchases"),
   ]),
+  admin_shop_stock: {
+    ...mk("admin_shop_stock", [
+      x("admin_shop_stock", "intro"), x("admin_shop_stock", "kpi", "sk-kpi"), x("admin_shop_stock", "tabs", "sk-tabs"),
+      x("admin_shop_stock", "tools", "sk-tools"), x("admin_shop_stock", "search", "sk-search"),
+      x("admin_shop_stock", "filters", "sk-filters"), x("admin_shop_stock", "list", "sk-list"),
+      x("admin_shop_stock", "actions", "sk-actions"), x("admin_shop_stock", "adjust"),
+      x("admin_shop_stock", "journal"), x("admin_shop_stock", "journal_filters", "sk-journal-filters"),
+      x("admin_shop_stock", "journal_totals", "sk-journal-totals"), x("admin_shop_stock", "journal_list", "sk-journal"),
+      nav("stock"),
+    ]),
+    version: 2,
+  },
   admin_shop_invoices: mk("admin_shop_invoices", [
     x("admin_shop_invoices", "intro"), x("admin_shop_invoices", "kpi", "iv-kpi"), x("admin_shop_invoices", "filters", "iv-filters"),
     x("admin_shop_invoices", "zip", "iv-zip"), x("admin_shop_invoices", "table", "iv-table"),
+    x("admin_shop_invoices", "bons", "iv-bons"),
   ]),
   admin_shop_manual: mk("admin_shop_manual", [
     { id: "intro", k: "tour3.manual.intro" },
@@ -202,6 +237,7 @@ const ADMIN_PAGES: Record<string, string> = {
   "boutique/commandes": "admin_shop_orders",
   "boutique/produits": "admin_shop_products",
   "boutique/fournisseurs": "admin_shop_suppliers",
+  "boutique/achats": "admin_shop_purchases",
   "boutique/stock": "admin_shop_stock",
   "boutique/factures": "admin_shop_invoices",
   "boutique/parametres": "admin_shop_settings",
@@ -269,6 +305,10 @@ export function disableAuto() {
 /** Quelle visite correspond a cette page ? null = aucune (connexion, direct, cours...) */
 export function resolveTour(pathname: string, user: User | null): TourDef | null {
   const p = pathname.replace(/\/+$/, "") || "/"
+
+  if (/^\/admin\/boutique\/achats\/[^/]+\/bon$/.test(p)) {
+    return canAccessSpace(user, "shop") ? TOURS.admin_shop_purchase_order : null
+  }
 
   const adm = p.match(/^\/admin\/(boutique|formation|systeme)\/([^/]+(?:\/nouvelle)?)$/)
   if (adm) {

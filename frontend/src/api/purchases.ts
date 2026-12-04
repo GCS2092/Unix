@@ -40,6 +40,19 @@ export interface PurchaseOrderPayment {
   created_by: string | null
 }
 
+export interface PurchaseOrderSeller {
+  name: string
+  legal_name: string
+  shop_name: string
+  address: string
+  phone: string
+  email: string
+  opening_hours: string
+  ninea: string
+  rccm: string
+  footer: string
+}
+
 export interface PurchaseOrderRow {
   id: number
   reference: string
@@ -68,6 +81,7 @@ export interface PurchaseOrderRow {
   receipts?: PurchaseReceipt[]
   payments?: PurchaseOrderPayment[]
   received_amount?: number
+  seller?: PurchaseOrderSeller | null
   editable?: boolean
 }
 
@@ -126,7 +140,13 @@ export const purchaseOrdersApi = {
   remove: async (id: number) => apiClient.delete(`/admin/purchase-orders/${id}`),
 
   send: async (id: number) =>
-    (await apiClient.post<ApiResource<PurchaseOrderRow>>(`/admin/purchase-orders/${id}/send`)).data.data,
+    (await apiClient.post<{ data: PurchaseOrderRow; meta?: { emailed?: "queued" | "no_email" | "failed" } }>(`/admin/purchase-orders/${id}/send`)).data,
+
+  pdf: async (id: number) =>
+    apiClient.get(`/admin/purchase-orders/${id}/pdf`, { responseType: "blob" }),
+
+  email: async (id: number) =>
+    (await apiClient.post<{ data: PurchaseOrderRow; meta?: { emailed?: "queued" | "no_email" | "failed" } }>(`/admin/purchase-orders/${id}/email`)).data,
 
   cancel: async (id: number) =>
     (await apiClient.post<ApiResource<PurchaseOrderRow>>(`/admin/purchase-orders/${id}/cancel`)).data.data,

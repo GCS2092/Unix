@@ -63,28 +63,74 @@
       "list": { "title": "The list", "text": "Each product with its price, stock and Published or Draft status." },
       "edit": { "title": "Actions", "text": "Edit, Publish or Hide, Delete. Stock is changed from the Stock page." },
       "form": { "title": "Product form", "text": "Leave English empty to show the French version. Tick 'Published' to make the product visible in the shop." },
-      "suppliers": { "title": "Product suppliers", "text": "On the Details step: link this product to its suppliers with reference, purchase price, lead time and primary supplier. Manage the full list from the Suppliers page." }
+      "suppliers": { "title": "Product suppliers", "text": "On the Details step: linked suppliers are listed on the left; click one to edit reference, purchase price and lead time on the right, and set the primary supplier. Manage the full list from the Suppliers page." }
     },
     "admin_shop_suppliers": {
-      "intro": { "title": "Suppliers", "text": "Your sources of supply: who provides what, at what price and lead time." },
-      "add": { "title": "New supplier", "text": "Create a supplier record: name, contact, email, phone, address and notes. It then becomes available in every product form." },
-      "cards": { "title": "The cards", "text": "Each card summarizes a supplier and its contact details. Open 'Products' to see what it supplies (reference, purchase price, lead time), and edit or delete from the icons." },
-      "link": { "title": "Linking to products", "text": "Linking is done from the product form: Details step → Suppliers. The 'primary' supplier is the reference for restocking, which stays traced in the stock journal." }
+      "intro": { "title": "Suppliers", "text": "List + detail view: on the left the search and suppliers, on the right contact details, linked products, latest orders and the amount still due." },
+      "stats": { "title": "Counters", "text": "Total, active, linked products and amount still due aggregated from supplier debts." },
+      "filters": { "title": "Search and status", "text": "Search by name, contact, email, phone, city, country or prefix, then refine with All, Active or Inactive." },
+      "add": { "title": "New supplier", "text": "Opens the form in a side panel. The name is required; everything else can be completed later." },
+      "form_info": { "title": "The supplier record", "text": "Fill in identity, contact, location and notes. The order prefix is generated automatically when empty: it is used for BC-XXXX-0001 references. Keep 'Active supplier' checked so it is offered in the choices." },
+      "form": { "title": "The supplier form", "text": "Identity, contact, location, notes and active status. When creating, the 'Products supplied' section lets you link products with reference, purchase price and lead time; the first one becomes primary." },
+      "cards": { "title": "The list", "text": "Each row shows the avatar, name, location, status dot and product count. Click a row to open its detail on the right." },
+      "detail": { "title": "The detail", "text": "Contact details, any balance, Edit and New order actions, then supplied products and the latest purchase orders." },
+      "products": { "title": "Products (n)", "text": "The table lets you edit reference, purchase price and lead time directly. 'Primary' marks the default supplier for that product; the bin unlinks." },
+      "orders": { "title": "Purchase orders", "text": "The most recent ones for this supplier: reference, date, status and amount. 'View all' opens Purchases filtered on this supplier; 'New order' opens the form directly." },
+      "note": { "title": "Another entry point", "text": "The same links can also be managed from the product form, Details step → Suppliers. Here, the view starts from the supplier." }
+    },
+    "admin_shop_purchases": {
+      "intro": { "title": "Supplier purchases", "text": "Manage the full cycle: draft, sent order, partial or full receipts, then debts and payments. Every validated receipt updates stock and appears in the log." },
+      "tabs": { "title": "Two tabs", "text": "'Purchase orders' lists and details purchases. 'Debts and payments' shows balances by supplier and the payment history." },
+      "new": { "title": "New order", "text": "Opens the form in a side panel. It creates a draft: no debt yet, it appears when you send the order." },
+      "form": { "title": "Fill in the order", "text": "In the panel: active supplier, dates and products. Purchase price and supplier reference are taken from the supplier record when filled in. Whole quantities of at least 1; estimated total." },
+      "kpi": { "title": "Counters", "text": "Drafts, Sent, Partially received and Received are filters: click a card to show only that status." },
+      "filters": { "title": "Search and filter", "text": "Search by reference or supplier name, then combine status and supplier. 'Reset' clears everything." },
+      "list": { "title": "Orders as cards", "text": "On the left, each order is a card: reference, supplier, dates, amount, status and quantity progress." },
+      "open": { "title": "Choose an order", "text": "Click a card on the left: its details open in the right pane." },
+      "detail": { "title": "Order details", "text": "The right pane shows the supplier, total amount and received share, dates, creator, notes, the line table and the receipt history." },
+      "stepper": { "title": "Progress", "text": "Draft → Sent → Received. A partial receipt shows 'Partially received'; a cancelled order is flagged separately." },
+      "actions": { "title": "Order actions", "text": "A draft can be edited, deleted, sent or cancelled. 'Send' moves the order to 'Sent' and, if the supplier has an email, automatically sends the PDF as an attachment. In the details: 'PDF' downloads the order, 'Resend email' resends the PDF by mail if it failed, and 'WhatsApp' opens a pre-filled message if the supplier has a phone. A sent order can be cancelled or received; a partial receipt can still be received. Only a draft can be edited or deleted." },
+      "print": { "title": "Printable order", "text": "Opens the paper version of the order: company header, supplier, lines, receipts and signature areas. From that sheet you can also download the PDF and send by email or WhatsApp. This page's guide also explains those sends." },
+      "receive": { "title": "Receive", "text": "Available on a sent or partially received order. Enter only what actually arrived, without exceeding the remainder. 'Receive all' prefills the maximum. Validation adds units to stock and to the log; the order becomes 'Partially received' or 'Received'." },
+      "debt_kpi": { "title": "Supplier debts", "text": "Total ordered, total paid and balance due. Amounts include orders that are sent, partially received or received; drafts and cancelled orders do not count." },
+      "payment": { "title": "Supplier payment", "text": "Records a payment. You can link it to a specific order or choose 'Global payment' for an advance or grouped settlement. 'Settle the debt' fills in the remaining amount." },
+      "payment_form": { "title": "The payment form", "text": "Supplier and whole-number amount are required. Add date, payment method and note if useful. The order choice only lists still-open orders; delete a payment with the bin to recalculate the balance." },
+      "balances": { "title": "Balances by supplier", "text": "Each card compares total ordered, total paid and balance. A positive balance is a debt; a negative balance is an advance with the supplier." },
+      "payments": { "title": "Latest payments", "text": "Amount, supplier, date, linked order or 'global payment', method, author and note. The bin deletes the payment after confirmation and updates the balance." }
+    },
+    "admin_shop_purchase_order": {
+      "intro": { "title": "Printable purchase order", "text": "The sheet to send or print for a purchase: your company identity, supplier, lines, totals, receipts and signatures. The PDF downloads from the send section." },
+      "toolbar": { "title": "Screen actions", "text": "'Back to purchases' returns to the list. The 'Show received quantities' box only appears if something has already been received. 'Print' opens browser printing; the bar disappears on paper." },
+      "send": { "title": "Send the order", "text": "'Download PDF' generates the order file. 'Email' opens a pre-filled message to the supplier address; 'WhatsApp' opens wa.me with the same text if the supplier has a phone; 'Copy message' puts the text on the clipboard." },
+      "header": { "title": "Order header", "text": "Your company logo and legal details on the left; title, reference and status on the right. The date band shows issue, expected delivery, prepared by and item count." },
+      "parties": { "title": "Supplier and delivery", "text": "The supplier box uses the saved contact details. 'Deliver to' shows your legal delivery address." },
+      "lines": { "title": "The lines", "text": "Description, quantity, unit price and total. If receipts exist, the Received and Left columns can be shown, with the supplier reference under the product name." },
+      "total": { "title": "Grand total", "text": "The line total is boxed at the bottom. Order notes, if any, appear right after." },
+      "receipts": { "title": "Receipts", "text": "Only visible if goods have been received and the box is checked: date, person, note and unit count for each receipt." },
+      "signatures": { "title": "Terms and signatures", "text": "The supplier is asked to confirm availability and delivery time. Two boxes wait for name, date and signature: 'Prepared by' and 'Approved by (supplier)'." }
     },
     "admin_shop_stock": {
-      "intro": { "title": "Stock management", "text": "Track levels, fix gaps and keep the history of every movement." },
-      "kpi": { "title": "Key figures", "text": "Products, units, stock value, low stock, sold out, and units reserved by pending orders." },
-      "tabs": { "title": "Two views", "text": "Inventory (current state) and Movement log (history, filterable by reason, date and product)." },
-      "search": { "title": "Search", "text": "Find a product by name." },
-      "filters": { "title": "Filters", "text": "Low stock, Sold out, With reservations, Unpublished." },
-      "actions": { "title": "Per-product actions", "text": "Adjust: restock, damage, inventory or correction. History: the product's movements. Hide or Publish: its visibility on the site." }
+      "intro": { "title": "Stock management", "text": "Track available and reserved quantities, fix gaps and keep the history of every movement. Supplier receipts appear in the log with the supplier's name." },
+      "kpi": { "title": "Key figures", "text": "Products, units, value, low stock, sold out and reserved units. Click the Low stock or Sold out cards to filter; alerts also flag paid orders without stock and published sold-out products." },
+      "tabs": { "title": "Two views", "text": "'Inventory' shows the current product state. 'Movement log' lists the history, filterable by reason, date and product." },
+      "tools": { "title": "Import and export", "text": "'Import' opens the Excel/CSV panel. 'Export to CSV' only appears in inventory and downloads the filtered list." },
+      "search": { "title": "Search", "text": "Find a product by name in the inventory." },
+      "filters": { "title": "Filters", "text": "All, Low stock, Sold out, With reservations and Unpublished. Counts in brackets follow the configured threshold." },
+      "list": { "title": "The product list", "text": "Cards on mobile, table on large screens: image, price, stock, reserved, value, state and visibility. Click the stock number to quickly correct the counted quantity." },
+      "actions": { "title": "Per-product actions", "text": "'Adjust' opens movement reasons. 'History' opens the log filtered on this product. 'Sheet' goes to the product page. The switch hides or publishes the product without changing its stock." },
+      "adjust": { "title": "Adjust stock", "text": "Restock adds units and can name a supplier; Damage / loss removes units; Inventory replaces stock with the counted quantity; Correction accepts + or − but requires a note. Check 'Stock after' before saving." },
+      "journal": { "title": "The log", "text": "Each entry shows the date, product, reason, change, stock after and detail: supplier for a receipt, order for a sale, author and note." },
+      "journal_filters": { "title": "Filter the log", "text": "Choose a reason, a start date and an end date. 'Reset filters' also removes the product filter opened from 'History'." },
+      "journal_totals": { "title": "Page totals", "text": "These badges add up only the movements visible on the current page: positive entries and negative exits." },
+      "journal_list": { "title": "Read a movement", "text": "Details can include the supplier name, a link to the order, the author and the note. 'Stock after' lets you check the result of each operation." }
     },
     "admin_shop_invoices": {
-      "intro": { "title": "Invoices", "text": "Invoices for paid orders." },
+      "intro": { "title": "Invoices and orders", "text": "Invoices for paid orders, then a separate section for supplier purchase orders and their PDFs." },
       "kpi": { "title": "Summary", "text": "Number of invoices, issued, cancelled and amount issued." },
       "filters": { "title": "Filters", "text": "Search, status and period." },
       "zip": { "title": "Downloads", "text": "Download the selection, or the whole filtered result as a ZIP within the stated limit." },
-      "table": { "title": "The list", "text": "Tick invoices to group them, open the linked order or download a PDF." }
+      "table": { "title": "Client invoices", "text": "The left pane lists invoices: tick to group, open the linked order or download a PDF." },
+      "bons": { "title": "Purchase orders", "text": "The right pane lists supplier orders as cards. 'PDF' downloads the order, 'Order' opens the printable sheet, and 'View all orders' goes to Purchases." }
     },
     "admin_formation_dashboard": {
       "add": { "title": "Add a student", "text": "Creates or finds an account by email, grants access to the courses and can enroll them in a course." },

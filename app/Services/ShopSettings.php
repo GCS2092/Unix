@@ -77,6 +77,33 @@ class ShopSettings
         return $this->all()[$key] ?? null;
     }
 
+    /** Identite societe affichee sur les documents (bons, PDF, e-mails). */
+    public function seller(): array
+    {
+        $s = $this->all();
+        $c = config('invoice') ?: [];
+        $comms = app(CommunicationSettings::class)->all();
+        $str = fn ($v): string => trim((string) ($v ?? ''));
+        $val = fn (string $key, string $configKey): string => ($str($s[$key] ?? '') !== '' ? $str($s[$key]) : $str($c[$configKey] ?? ''));
+
+        $legal = $val('legal_name', 'name');
+        $shop = $str($comms['shop_name'] ?? '');
+        $name = $legal !== '' ? $legal : ($shop !== '' ? $shop : 'BETCC');
+
+        return [
+            'name' => $name,
+            'legal_name' => $legal !== '' ? $legal : $name,
+            'shop_name' => $shop,
+            'address' => $val('legal_address', 'address'),
+            'phone' => $val('legal_phone', 'phone'),
+            'email' => $val('legal_email', 'email'),
+            'opening_hours' => $str($s['opening_hours'] ?? ''),
+            'ninea' => $val('ninea', 'ninea'),
+            'rccm' => $val('rccm', 'rccm'),
+            'footer' => $val('invoice_footer', 'footer'),
+        ];
+    }
+
     /** @param array<string, mixed> $values */
     public function set(array $values): void
     {

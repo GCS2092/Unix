@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { adminApi } from "../../api/admin"
@@ -7,8 +7,10 @@ import type { StockFilter, StockMeta, StockReason, StockRow, StockSort } from ".
 import { formatPrice } from "../../lib/format"
 import { toast } from "../../stores/toastStore"
 import Button from "../../components/Button"
+import { EmptyState, ErrorState } from "../../components/States"
+import { ListSkeleton } from "../../components/Skeleton"
 import ProductImportPanel from "./ProductImportPanel"
-import { Chip, Drawer, PageHeader, Pill, StatCard, Svg, Switch, Tabs, Thumb } from "../../components/admin/ui"
+import { Chip, Drawer, PageHeader, Pill, StatCard, Svg, Switch, Tabs, Thumb, type Tone } from "../../components/admin/ui"
 import { inputClass, labelClass } from "../../components/admin/adminStyles"
 
 const REASONS: Record<string, string> = {
@@ -23,6 +25,18 @@ const REASONS: Record<string, string> = {
   initial: "Stock initial",
 }
 
+const REASON_TONE: Record<string, Tone> = {
+  reserve: "info",
+  release: "neutral",
+  cancel: "neutral",
+  expire: "neutral",
+  restock: "success",
+  damage: "danger",
+  inventory: "info",
+  adjustment: "warn",
+  initial: "neutral",
+}
+
 const FILTERS: StockFilter[] = ["", "low", "out", "reserved", "unpublished"]
 
 const I_BOX = "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"
@@ -32,6 +46,9 @@ const I_ALERT = "M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.
 const I_X = "M12 21a9 9 0 100-18 9 9 0 000 18zM15 9l-6 6M9 9l6 6"
 const I_CLOCK = "M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z"
 const I_SEARCH = "M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3"
+const I_IN = "M12 5v14M5 12l7 7 7-7"
+const I_OUT = "M12 19V5M5 12l7-7 7 7"
+const I_TRUCK = "M1 6h13v11H1zM14 10h4l3 3v4h-7zM5.5 19a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6zM17.5 19a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6z"
 
 function errMsg(e: unknown): string {
   const d = (e as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } })?.response?.data
@@ -39,12 +56,17 @@ function errMsg(e: unknown): string {
   return first ?? d?.message ?? "Une erreur est survenue."
 }
 
-function StockBar({ stock, threshold }: { stock: number; threshold: number }) {
+function fmtDateTime(iso: string): string {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+}
+
+function StockBar({ stock, threshold, className = "w-20" }: { stock: number; threshold: number; className?: string }) {
   const cap = Math.max(threshold * 4, 1)
   const width = stock <= 0 ? 0 : Math.max(6, Math.min(100, Math.round((stock / cap) * 100)))
   const color = stock <= 0 ? "bg-danger" : stock <= threshold ? "bg-amber-500" : "bg-emerald-500"
   return (
-    <div className="mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-line" aria-hidden="true">
+    <div className={`mt-1 h-1.5 overflow-hidden rounded-full bg-line ${className}`} aria-hidden="true">
       <div className={`h-full rounded-full ${color}`} style={{ width: `${width}%` }} />
     </div>
   )
@@ -55,7 +77,7 @@ function Pager({ meta, onChange }: { meta: StockMeta; onChange: (p: number) => v
   return (
     <div className="mt-5 flex items-center justify-between gap-3 text-sm sm:justify-center">
       <Button variant="secondary" disabled={meta.current_page <= 1} onClick={() => onChange(meta.current_page - 1)}>Précédent</Button>
-      <span className="whitespace-nowrap text-muted">{meta.current_page} / {meta.last_page}</span>
+      <span className="whitespace-nowrap text-muted">Page {meta.current_page} sur {meta.last_page}</span>
       <Button variant="secondary" disabled={meta.current_page >= meta.last_page} onClick={() => onChange(meta.current_page + 1)}>Suivant</Button>
     </div>
   )
@@ -231,6 +253,17 @@ function QuickStock({ row, onDone, onError }: { row: StockRow; onDone: () => Pro
   )
 }
 
+/* Pastille d'un mouvement : flèche entrée/sortie + variation */
+function Delta({ value, big = false }: { value: number; big?: boolean }) {
+  const up = value > 0
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-extrabold ${big ? "text-base" : "text-sm"} ${up ? "bg-emerald-500/10 text-emerald-700" : value < 0 ? "bg-danger/10 text-danger" : "bg-line/60 text-muted"}`}>
+      {value !== 0 && <Svg d={up ? I_IN : I_OUT} className="h-3.5 w-3.5" />}
+      {up ? `+${value}` : value}
+    </span>
+  )
+}
+
 export default function AdminStockPage() {
   const queryClient = useQueryClient()
   const [params] = useSearchParams()
@@ -327,6 +360,14 @@ export default function AdminStockPage() {
   const pickFilter = (f: StockFilter) => { setTab("inventory"); setFilter(filter === f ? "" : f); setPage(1) }
   const showHistory = (r: StockRow) => { setJProduct({ id: r.id, name: r.name }); setJPage(1); setTab("journal") }
   const productLink = (r: StockRow) => `/admin/boutique/produits?q=${encodeURIComponent(r.name)}`
+  const jHasFilter = jReason !== "" || jFrom !== "" || jTo !== "" || jProduct !== null
+  const resetJournal = () => { setJReason(""); setJFrom(""); setJTo(""); setJProduct(null); setJPage(1) }
+
+  // Bilan des mouvements affichés sur la page courante
+  const jTotals = useMemo(() => jRows.reduce(
+    (acc, m) => (m.quantity_change > 0 ? { ...acc, in: acc.in + m.quantity_change } : { ...acc, out: acc.out + Math.abs(m.quantity_change) }),
+    { in: 0, out: 0 },
+  ), [jRows])
 
   const filterLabels: Record<string, string> = {
     "": "Tous",
@@ -348,16 +389,29 @@ export default function AdminStockPage() {
     </label>
   )
 
+  const detailOf = (m: (typeof jRows)[number]) => (
+    <>
+      {m.supplier && (
+        <Link to="/admin/boutique/achats" className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 hover:underline">
+          <Svg d={I_TRUCK} className="h-3 w-3" />{m.supplier}
+        </Link>
+      )}
+      {m.order_id && <Link to={`/admin/boutique/commandes?q=${m.order_id}`} className="font-semibold text-primary hover:underline">Commande #{m.order_id}</Link>}
+      {m.admin && <span>{m.admin}</span>}
+      {m.note && <span className="italic">« {m.note} »</span>}
+    </>
+  )
+
   return (
     <div>
       <PageHeader
         title="Gestion du stock"
         subtitle="Suis les quantités, réapprovisionne et consulte l'historique des mouvements."
         actions={
-          <>
+          <div data-tour="sk-tools" className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" onClick={() => setShowImport((v) => !v)}>Importer (Excel / CSV)</Button>
             {tab === "inventory" && <Button variant="secondary" loading={exporting} onClick={() => void handleExport()}>Exporter en CSV</Button>}
-          </>
+          </div>
         }
       />
 
@@ -418,16 +472,14 @@ export default function AdminStockPage() {
             ))}
           </div>
 
-          {overview.isLoading && <p className="py-8 text-center text-muted">Chargement…</p>}
-          {overview.error && (
-            <p role="alert" className="py-4 text-danger">{errMsg(overview.error)} <button type="button" className="font-semibold underline" onClick={() => void overview.refetch()}>Réessayer</button></p>
-          )}
-          {overview.data && rows.length === 0 && <p className="rounded-card border border-dashed border-line py-10 text-center text-muted">Aucun produit ne correspond.</p>}
+          {overview.isLoading && <ListSkeleton rows={5} />}
+          {overview.error && <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />}
+          {overview.data && rows.length === 0 && <EmptyState message="Aucun produit ne correspond." description="Essaie un autre mot-clé ou retire un filtre." />}
 
           {rows.length > 0 && (
             <>
-              {/* Mobile et tablette : cartes (1 colonne, puis 2 colonnes) */}
-              <ul className="grid gap-3 md:grid-cols-2 2xl:hidden">
+              {/* Mobile et tablette : cartes */}
+              <ul data-tour="sk-list" className="grid gap-3 md:grid-cols-2 2xl:hidden">
                 {rows.map((r) => (
                   <li key={r.id} className="min-w-0 rounded-card border border-line bg-surface p-3.5 shadow-card">
                     <div className="flex items-start gap-3">
@@ -438,6 +490,7 @@ export default function AdminStockPage() {
                         <div className="mt-1.5">{statePill(r)}</div>
                       </div>
                     </div>
+                    <StockBar stock={r.stock} threshold={threshold} className="mt-3 w-full" />
                     <dl className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-page p-2.5 text-center text-xs">
                       <div className="min-w-0">
                         <dt className="text-muted">Stock</dt>
@@ -452,7 +505,7 @@ export default function AdminStockPage() {
                         <dd className="money mt-2 text-xs font-bold min-[400px]:text-sm">{formatPrice(r.value)}</dd>
                       </div>
                     </dl>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+                    <div data-tour="sk-actions" className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
                       {visibility(r)}
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" onClick={() => setAdjusting(r)}>Ajuster</Button>
@@ -465,9 +518,9 @@ export default function AdminStockPage() {
               </ul>
 
               {/* Grand écran : tableau */}
-              <div className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-card 2xl:block">
+              <div data-tour="sk-list" className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-card 2xl:block">
                 <table className="w-full min-w-[820px] text-left text-sm">
-                  <thead className="border-b border-line bg-page text-xs uppercase tracking-wide text-muted">
+                  <thead className="border-b border-line bg-page text-xs text-muted">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Produit</th>
                       <th className="px-4 py-3 font-semibold">Stock</th>
@@ -518,7 +571,7 @@ export default function AdminStockPage() {
 
       {tab === "journal" && (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-3">
+          <div data-tour="sk-journal-filters" className="mb-4 grid gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-card sm:grid-cols-3">
             <label className={labelClass}>Motif
               <select value={jReason} onChange={(e) => { setJReason(e.target.value); setJPage(1) }} className={`${inputClass} mt-1`}>
                 <option value="">Tous les motifs</option>
@@ -533,44 +586,54 @@ export default function AdminStockPage() {
             </label>
           </div>
 
-          {jProduct && (
+          {(jProduct || jHasFilter) && (
             <p className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-              Produit : <Pill tone="info">{jProduct.name}</Pill>
-              <button type="button" className="font-semibold text-primary hover:underline" onClick={() => { setJProduct(null); setJPage(1) }}>Retirer le filtre</button>
+              {jProduct && <>Produit : <Pill tone="info">{jProduct.name}</Pill></>}
+              <button type="button" className="font-semibold text-primary hover:underline" onClick={resetJournal}>Réinitialiser les filtres</button>
             </p>
           )}
 
-          {journal.isLoading && <p className="py-8 text-center text-muted">Chargement…</p>}
-          {journal.error && <p role="alert" className="py-4 text-danger">{errMsg(journal.error)}</p>}
-          {journal.data && jRows.length === 0 && <p className="rounded-card border border-dashed border-line py-10 text-center text-muted">Aucun mouvement pour le moment.</p>}
+          {journal.isLoading && <ListSkeleton rows={5} />}
+          {journal.error && <ErrorState error={journal.error} onRetry={() => void journal.refetch()} />}
+          {journal.data && jRows.length === 0 && (
+            <EmptyState
+              message={jHasFilter ? "Aucun mouvement ne correspond à ces filtres." : "Aucun mouvement pour le moment."}
+              description={jHasFilter ? undefined : "Les réceptions fournisseurs, ventes et corrections apparaîtront ici."}
+              actionLabel={jHasFilter ? "Réinitialiser les filtres" : undefined}
+              onAction={jHasFilter ? resetJournal : undefined}
+            />
+          )}
 
           {jRows.length > 0 && (
             <>
-              <ul className="grid gap-3 md:grid-cols-2 lg:hidden">
+              <div data-tour="sk-journal-totals" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted">Sur cette page :</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-700"><Svg d={I_IN} className="h-3.5 w-3.5" />{jTotals.in} entrée(s)</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-danger/10 px-2.5 py-0.5 font-semibold text-danger"><Svg d={I_OUT} className="h-3.5 w-3.5" />{jTotals.out} sortie(s)</span>
+              </div>
+
+              <ul data-tour="sk-journal" className="grid gap-3 md:grid-cols-2 lg:hidden">
                 {jRows.map((m) => (
                   <li key={m.id} className="rounded-card border border-line bg-surface p-3.5 shadow-card">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{m.product?.name ?? "—"}</p>
-                        <p className="text-xs text-muted">{label(m.reason)} · {new Date(m.created_at).toLocaleString("fr-FR")}</p>
+                        <p className="mt-0.5 text-xs text-muted">{fmtDateTime(m.created_at)}</p>
                       </div>
-                      <span className={`text-lg font-extrabold ${m.quantity_change > 0 ? "text-emerald-700" : "text-danger"}`}>
-                        {m.quantity_change > 0 ? `+${m.quantity_change}` : m.quantity_change}
-                      </span>
+                      <Delta value={m.quantity_change} big />
                     </div>
-                    <p className="mt-1 text-xs text-muted">
-                      Stock après : <span className="font-semibold text-ink">{m.stock_after}</span>
-                      {m.admin && ` · ${m.admin}`}
-                      {m.supplier && ` · ${m.supplier}`}
-                      {m.note && ` · ${m.note}`}
-                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
+                      <Pill tone={REASON_TONE[m.reason] ?? "neutral"}>{label(m.reason)}</Pill>
+                      <span>Stock après : <span className="font-bold text-ink">{m.stock_after}</span></span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted empty:hidden">{detailOf(m)}</div>
                   </li>
                 ))}
               </ul>
 
-              <div className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-card lg:block">
+              <div data-tour="sk-journal" className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-card lg:block">
                 <table className="w-full min-w-[680px] text-left text-sm">
-                  <thead className="border-b border-line bg-page text-xs uppercase tracking-wide text-muted">
+                  <thead className="border-b border-line bg-page text-xs text-muted">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Date</th>
                       <th className="px-4 py-3 font-semibold">Produit</th>
@@ -582,20 +645,13 @@ export default function AdminStockPage() {
                   </thead>
                   <tbody className="divide-y divide-line">
                     {jRows.map((m) => (
-                      <tr key={m.id} className="hover:bg-page/60">
-                        <td className="whitespace-nowrap px-4 py-3">{new Date(m.created_at).toLocaleString("fr-FR")}</td>
+                      <tr key={m.id} className="transition hover:bg-page/60">
+                        <td className="whitespace-nowrap px-4 py-3 text-muted">{fmtDateTime(m.created_at)}</td>
                         <td className="px-4 py-3 font-medium">{m.product?.name ?? "—"}</td>
-                        <td className="px-4 py-3">{label(m.reason)}</td>
-                        <td className={`px-4 py-3 text-right font-bold ${m.quantity_change > 0 ? "text-emerald-700" : "text-danger"}`}>
-                          {m.quantity_change > 0 ? `+${m.quantity_change}` : m.quantity_change}
-                        </td>
-                        <td className="px-4 py-3 text-right">{m.stock_after}</td>
-                        <td className="px-4 py-3 text-muted">
-                          {m.admin && <span>{m.admin} </span>}
-                          {m.order_id && <Link to={`/admin/boutique/commandes?q=${m.order_id}`} className="font-semibold text-primary hover:underline">#{m.order_id} </Link>}
-                          {m.supplier && <span className="font-semibold">{m.supplier} </span>}
-                          {m.note}
-                        </td>
+                        <td className="px-4 py-3"><Pill tone={REASON_TONE[m.reason] ?? "neutral"}>{label(m.reason)}</Pill></td>
+                        <td className="px-4 py-3 text-right"><Delta value={m.quantity_change} /></td>
+                        <td className="px-4 py-3 text-right font-bold">{m.stock_after}</td>
+                        <td className="px-4 py-3 text-muted"><div className="flex flex-wrap items-center gap-x-3 gap-y-1">{detailOf(m)}</div></td>
                       </tr>
                     ))}
                   </tbody>
