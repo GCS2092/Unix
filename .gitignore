@@ -69,3 +69,4 @@ test_*.ps1
 *.bak-*
 storage/mail-preview/
 /storage/audit_backups/
+.scannerwork/
