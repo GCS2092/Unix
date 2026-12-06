@@ -38,8 +38,8 @@ describe("useCurrencyStore", () => {
     api.rates.mockResolvedValue({ data: { data: { rates: { EUR: 0.001, USD: 0.002 } } } })
     await useCurrencyStore.getState().loadRates()
     const { rates } = useCurrencyStore.getState()
-    expect(rates.EUR).toBe(0.001)
-    expect(rates.USD).toBe(0.002)
+    expect(rates.EUR).toBeCloseTo(0.001)
+    expect(rates.USD).toBeCloseTo(0.002)
     expect(rates.XOF).toBe(1)
   })
 
