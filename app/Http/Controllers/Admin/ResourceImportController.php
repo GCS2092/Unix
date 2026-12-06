@@ -45,7 +45,7 @@ class ResourceImportController extends Controller
         abort_if($def->scope() === 'formation' && request()->user()?->isInstructorOnly(), 403);
         $this->guardContentLength($request);
         $request->validate([
-            'file' => ['required', 'file', 'max:'.self::MAX_KB],
+            'file' => ['required', 'file', 'max:7800'],
             'sheet' => ['nullable', 'integer', 'min:0', 'max:200'],
             'header_line' => ['nullable', 'integer', 'min:1', 'max:500'],
         ]);
@@ -73,7 +73,7 @@ class ResourceImportController extends Controller
         abort_if($def->scope() === 'formation' && request()->user()?->isInstructorOnly(), 403);
         $this->guardContentLength($request);
         $request->validate([
-            'file' => ['required', 'file', 'max:'.self::MAX_KB],
+            'file' => ['required', 'file', 'max:7800'],
             'dry_run' => ['nullable', 'boolean'],
             'mode' => ['nullable', 'in:both,create,update'],
             'mapping' => ['nullable', 'string', 'max:5000'],
