@@ -1,4 +1,4 @@
-import { getCountries, getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max"
+import { getCountries, getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/min"
 import examples from "libphonenumber-js/mobile/examples"
 import i18n from "i18next"
 
