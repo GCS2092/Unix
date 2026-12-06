@@ -23,7 +23,10 @@ class SecurityHeaders
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        // PrivateResponse impose 'no-referrer' sur les donnees personnelles : ne pas l'ecraser
+        if (!$response->headers->has('Referrer-Policy')) {
+            $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        }
         $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
 
         // CSP volontairement souple : les pages Blade utilisent des scripts et
