@@ -18,14 +18,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResourceImportController extends Controller
 {
-    private const MAX_KB = 10240;
+    private const MAX_KB = 7800;
 
     /** Rejette les requêtes trop volumineuses avant que PHP ne mette le corps en mémoire. */
     private function guardContentLength(Request $request): void
     {
         $limit = self::MAX_KB * 1024 + 512 * 1024; // marge pour l'enveloppe multipart
         if ((int) $request->headers->get('Content-Length', 0) > $limit) {
-            throw ValidationException::withMessages(['file' => 'Le fichier dépasse la taille maximale autorisée (10 Mo).']);
+            throw ValidationException::withMessages(['file' => 'Le fichier dépasse la taille maximale autorisée (8 Mo).']);
         }
     }
 

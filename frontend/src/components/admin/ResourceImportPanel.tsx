@@ -8,7 +8,7 @@ import { saveBlob } from "../../lib/download"
 import { aiMapApi } from "../../api/aiMap"
 
 const EXTS = ["xlsx", "ods", "csv", "txt", "json"]
-const MAX_BYTES = 10 * 1024 * 1024
+const MAX_BYTES = 8 * 1024 * 1024
 const btn = "min-h-[36px] rounded-lg border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-50"
 const btnGhost = `${btn} border-line bg-surface text-ink hover:border-primary`
 const btnPrimary = `${btn} border-primary bg-primary text-white`
@@ -125,7 +125,7 @@ export default function ResourceImportPanel({ scope, resource, title, onDone, on
     const ext = f.name.split(".").pop()?.toLowerCase() ?? ""
     if (ext === "xls") return setError("Le format .xls n'est pas supporté : enregistrez le fichier en .xlsx, .ods ou .csv.")
     if (!EXTS.includes(ext)) return setError("Format non supporté : utilisez .xlsx, .ods, .csv ou .json.")
-    if (f.size > MAX_BYTES) return setError("Fichier trop gros (10 Mo maximum).")
+    if (f.size > MAX_BYTES) return setError("Fichier trop gros (8 Mo maximum).")
     setFile(f)
     void analyze(f)
   }
