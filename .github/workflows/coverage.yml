@@ -1,0 +1,65 @@
+name: Coverage
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  php-coverage:
+    name: Tests PHP + couverture (clover)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3 + PCOV
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, dom, xml, curl, gd, zip, intl, bcmath, fileinfo, exif, pdo_sqlite, sqlite3
+          coverage: pcov
+
+      - name: Dependances PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Environnement de test
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: PHPUnit + clover
+        run: vendor/bin/phpunit --coverage-clover coverage/clover.xml
+
+      - name: Artefact clover.xml
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-coverage-clover
+          path: coverage/clover.xml
+          if-no-files-found: error
+
+  frontend-coverage:
+    name: Tests frontend + couverture (lcov)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Dependances frontend
+        run: npm ci
+        working-directory: frontend
+
+      - name: Vitest + lcov
+        run: npm run test:coverage
+        working-directory: frontend
+
+      - name: Artefact lcov.info
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage-lcov
+          path: frontend/coverage/lcov.info
+          if-no-files-found: error
