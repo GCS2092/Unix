@@ -11,14 +11,14 @@ import { Skeleton } from "../components/Skeleton"
 import { getErrorMessage } from "../lib/errors"
 import { saveBlob } from "../lib/download"
 import { toast } from "../stores/toastStore"
+import { slugify } from "../lib/slug"
 
 const btn =
   "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 text-sm font-semibold transition hover:bg-black/5 active:scale-95 disabled:opacity-50"
 const btnPrimary =
   "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark active:scale-95 disabled:opacity-50"
 
-const slug = (s: string) =>
-  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").replace(/-+$/, "") || "certificat"
+const slug = slugify
 
 async function blobMessage(err: unknown): Promise<string> {
   const body = (err as { response?: { data?: unknown } })?.response?.data

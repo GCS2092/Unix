@@ -51,6 +51,12 @@ export default function PhoneField(props: {
 
   useEffect(() => { listRef.current?.children[active]?.scrollIntoView({ block: "nearest" }) }, [active])
 
+  function trimTrailingNonDigits(raw: string) {
+    let end = raw.length
+    while (end > 0 && (raw[end - 1] < "0" || raw[end - 1] > "9")) end--
+    return raw.slice(0, end)
+  }
+
   function close() { setOpen(false); setQuery(""); setActive(0) }
 
   function pickCountry(o: Opt) {
@@ -73,7 +79,7 @@ export default function PhoneField(props: {
       return
     }
     // En suppression on ne reformate pas (sinon on ne peut pas effacer un espace).
-    onChange(raw.length < value.length ? raw.replace(/\D+$/, "") : new AsYouType(country).input(raw))
+    onChange(raw.length < value.length ? trimTrailingNonDigits(raw) : new AsYouType(country).input(raw))
   }
 
   function onSearchKey(e: KeyboardEvent<HTMLInputElement>) {

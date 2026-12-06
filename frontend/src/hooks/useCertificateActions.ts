@@ -5,13 +5,13 @@ import { certificatesAdminApi } from "../api/certificatesAdmin"
 import { getErrorMessage } from "../lib/errors"
 import { saveBlob } from "../lib/download"
 import { toast } from "../stores/toastStore"
+import { slugify } from "../lib/slug"
 
 const SEND_CHUNK = 5
 const ISSUE_CHUNK = 10
 const FILE_CHUNK = 20
 
-const slug = (s: string) =>
-  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").replace(/-+$/, "") || "certificat"
+const slug = slugify
 
 type Busy = "send" | "file" | "issue" | null
 

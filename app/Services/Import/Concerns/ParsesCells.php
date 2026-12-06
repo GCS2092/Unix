@@ -29,7 +29,7 @@ trait ParsesCells
             return (string) (int) $v;
         }
 
-        return (string) preg_replace('/^(?:[\s\x{00A0}\x{202F}]+)|(?:[\s\x{00A0}\x{202F}]+)$/u', '', (string) $v);
+        return (string) preg_replace('/(?:^[\s\x{00A0}\x{202F}]+)|(?:[\s\x{00A0}\x{202F}]+$)/u', '', (string) $v);
     }
 
     protected function blank(mixed $v): bool
