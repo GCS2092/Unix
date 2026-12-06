@@ -100,12 +100,8 @@ export default function WhatsAppReply({ order }: { order: ReplyTarget }) {
           role="dialog"
           aria-modal="true"
           aria-label="R\u00e9ponse WhatsApp"
-          onClick={() => setOpen(false)}
         >
-          <div
-            className="max-h-[92vh] w-full overflow-y-auto rounded-t-card border border-line bg-surface p-5 shadow-card-lg sm:max-w-md sm:rounded-card"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-card border border-line bg-surface p-5 shadow-card-lg sm:max-w-md sm:rounded-card">
             <h2 className="text-lg font-bold">{"R\u00e9pondre au client"}</h2>
             <p className="mt-1 text-sm text-muted">
               {`${order.customer ?? "Client"} \u00b7 ${ref} \u00b7 ${amount}`}

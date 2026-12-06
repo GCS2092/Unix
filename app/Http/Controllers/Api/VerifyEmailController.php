@@ -16,7 +16,7 @@ class VerifyEmailController extends Controller
     public function verify(int $id, string $hash, OrderFulfillmentService $fulfillment): RedirectResponse
     {
         $user = User::query()->findOrFail($id);
-        abort_unless(hash_equals(sha1(strtolower((string) $user->email)), $hash), 403);
+        abort_unless(hash_equals(hash('sha256', strtolower((string) $user->email)), $hash), 403);
 
         if ($user->email_verified_at === null) {
             $user->forceFill(['email_verified_at' => now()])->save();

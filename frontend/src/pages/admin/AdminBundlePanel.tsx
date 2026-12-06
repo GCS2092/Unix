@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { bundlesApi, type BundleRow } from "../../api/bundles"
 import { formatPrice } from "../../lib/format"
@@ -21,10 +21,11 @@ export default function AdminBundlePanel({ product }: { product: Product }) {
     queryKey: ["admin-bundle", product.slug],
     queryFn: () => bundlesApi.list(product.slug),
   })
-  useEffect(() => {
+  const [synced, setSynced] = useState(current.data)
+  if (current.data !== synced) {
+    setSynced(current.data)
     if (current.data) { setRows(current.data.components); setPackStock(current.data.pack_stock) }
-  }, [current.data])
-
+  }
   const term = q.trim()
   const found = useQuery({
     queryKey: ["admin-bundle-search", term],

@@ -17,10 +17,7 @@ function Dialog({ options, onClose }: { options: ConfirmOptions; onClose: (ok: b
   }, [onClose])
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(false, "") }}
-    >
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center">
       <div
         role="alertdialog"
         aria-modal="true"

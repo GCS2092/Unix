@@ -304,7 +304,9 @@ export function disableAuto() {
 
 /** Quelle visite correspond a cette page ? null = aucune (connexion, direct, cours...) */
 export function resolveTour(pathname: string, user: User | null): TourDef | null {
-  const p = pathname.replace(/\/+$/, "") || "/"
+  let p = pathname
+  while (p.length > 1 && p.endsWith("/")) p = p.slice(0, -1)
+  p = p || "/"
 
   if (/^\/admin\/boutique\/achats\/[^/]+\/bon$/.test(p)) {
     return canAccessSpace(user, "shop") ? TOURS.admin_shop_purchase_order : null

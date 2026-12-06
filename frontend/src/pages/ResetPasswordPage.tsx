@@ -49,7 +49,7 @@ export default function ResetPasswordPage() {
     try {
       await authApi.resetPassword({ token, email, password, password_confirmation: confirmation })
       toast.success(t("auth.reset_ok"))
-      navigate(loginPath, { replace: true })
+      void navigate(loginPath, { replace: true })
     } catch (err) {
       const fields = getFieldErrors(err)
       setFieldErrors(fields)

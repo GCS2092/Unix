@@ -616,77 +616,6 @@ class ProductImporter
         $memory = $this->loadMemory();
         // Moteur commun : titre + contenu des colonnes (le code ci-dessous est conserve mais n'est plus atteint)
         return \App\Services\Import\ColumnMatcher::suggest($headers, $values, self::matcherFields(), $memory);
-        $cols = [];
-
-        foreach ($headers as $i => $raw) {
-            $header = $this->str($raw);
-            $filled = array_values(array_filter(
-                array_map(fn ($v) => $this->str($v), $values[$i] ?? []),
-                fn ($v) => $v !== ''
-            ));
-            if ($header === '' && $filled === []) {
-                continue;
-            }
-            $n = $this->norm($header);
-            $cand = null;
-            $conf = 'none';
-            if ($n !== '' && isset($memory[$n]) && isset(self::FIELDS[$memory[$n]])) {
-                $cand = $memory[$n];
-                $conf = 'saved';
-            } elseif ($n !== '' && ($k = $this->canonical($n)) !== null) {
-                $cand = $k;
-                $conf = 'high';
-            } elseif ($n !== '' && ($k = $this->guessField($n)) !== null) {
-                $cand = $k;
-                $conf = 'medium';
-            }
-            $cols[$i] = [
-                'index' => (int) $i,
-                'header' => $header,
-                'samples' => array_slice(array_values(array_unique($filled)), 0, 3),
-                'field' => null,
-                'confidence' => 'none',
-                'note' => null,
-                '_cand' => $cand,
-                '_conf' => $conf,
-                '_vals' => $filled,
-            ];
-        }
-
-        $taken = [];
-        foreach (['saved', 'high', 'medium'] as $rank) {
-            foreach (array_keys($cols) as $i) {
-                if ($cols[$i]['_conf'] !== $rank || $cols[$i]['_cand'] === null) {
-                    continue;
-                }
-                $f = $cols[$i]['_cand'];
-                if (isset($taken[$f])) {
-                    $cols[$i]['note'] = 'Même champ que la colonne « '.$taken[$f].' » : ignorée.';
-                    continue;
-                }
-                $taken[$f] = $cols[$i]['header'] !== '' ? $cols[$i]['header'] : '(sans titre)';
-                $cols[$i]['field'] = $f;
-                $cols[$i]['confidence'] = $rank;
-            }
-        }
-
-        foreach (array_keys($cols) as $i) {
-            if ($cols[$i]['field'] !== null || $cols[$i]['note'] !== null) {
-                continue;
-            }
-            $g = $this->guessByContent($cols[$i]['_vals'], $taken);
-            if ($g !== null) {
-                $taken[$g] = $cols[$i]['header'] !== '' ? $cols[$i]['header'] : '(sans titre)';
-                $cols[$i]['field'] = $g;
-                $cols[$i]['confidence'] = 'low';
-            }
-        }
-
-        return array_values(array_map(function ($c) {
-            unset($c['_cand'], $c['_conf'], $c['_vals']);
-
-            return $c;
-        }, $cols));
     }
 
     /** @return array<string, array<string, mixed>> */
@@ -807,44 +736,6 @@ class ProductImporter
         return preg_match('/^-?[\d\s.,\x{00A0}\x{202F}]+\s*(fcfa|f cfa|xof|cfa|f)?$/u', $v) === 1;
     }
 
-    /** @param string[] $vals valeurs non vides */
-    private function guessByContent(array $vals, array $taken): ?string
-    {
-        if (count($vals) < 2) {
-            return null;
-        }
-        $all = fn (callable $fn) => count(array_filter($vals, $fn)) === count($vals);
-
-        if (! isset($taken['image_link']) && $all(fn ($v) => preg_match('#^https?://#i', $v) === 1)) {
-            return 'image_link';
-        }
-        if (! isset($taken['published']) && $all(fn ($v) => ! is_numeric($v) && $this->parseBool($v) !== null)) {
-            return 'published';
-        }
-        if ($all(fn ($v) => $this->looksNumeric($v))) {
-            $ints = array_map(fn ($v) => $this->parseInt($v), $vals);
-            if (in_array(null, $ints, true)) {
-                return null;
-            }
-            if (! isset($taken['price']) && max($ints) >= 500) {
-                return 'price';
-            }
-            if (! isset($taken['stock']) && min($ints) >= 0) {
-                return 'stock';
-            }
-
-            return null;
-        }
-        if (! isset($taken['name']) && ! isset($taken['slug'])) {
-            $avg = array_sum(array_map('mb_strlen', $vals)) / count($vals);
-            if ($avg >= 3 && $avg <= 120 && count(array_unique($vals)) >= count($vals) * 0.8) {
-                return 'name';
-            }
-        }
-
-        return null;
-    }
-
     // =====================================================================
     //  MEMOIRE DES CORRESPONDANCES (titre normalise => champ)
     // =====================================================================
@@ -907,7 +798,7 @@ class ProductImporter
             return (string) (int) $v;
         }
 
-        return (string) preg_replace('/^[\s\x{00A0}\x{202F}]+|[\s\x{00A0}\x{202F}]+$/u', '', (string) $v);
+        return (string) preg_replace('/^(?:[\s\x{00A0}\x{202F}]+)|(?:[\s\x{00A0}\x{202F}]+)$/u', '', (string) $v);
     }
 
     private function blank(mixed $v): bool

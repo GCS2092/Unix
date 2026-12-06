@@ -303,7 +303,7 @@ export default function CheckoutPage() {
         const manualTarget = data.payment_pending_manual
           ? user ? `/commandes/${data.data.id}` : data.track_token ? `/suivi/${data.track_token}` : null
           : null
-        navigate(manualTarget ?? `/commande/retour?transaction_id=${encodeURIComponent(data.transaction_id)}&manual=1`, { replace: true })
+        void navigate(manualTarget ?? `/commande/retour?transaction_id=${encodeURIComponent(data.transaction_id)}&manual=1`, { replace: true })
         void fetchCart().catch(() => undefined)
       }
     } catch (err) {

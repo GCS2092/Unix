@@ -95,7 +95,7 @@
         <div class="course" style="font-size: {{ $courseSize }}px;">{{ $courseTitle }}</div>
     </div>
 
-    <table class="row">
+    <table class="row" role="presentation">
         <tr>
             <td style="width: 33%;">
                 @if ($left !== null)

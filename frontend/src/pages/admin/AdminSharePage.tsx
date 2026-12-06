@@ -88,7 +88,8 @@ export default function AdminSharePage() {
   const { t } = useTranslation()
   const [base, setBase] = useState(window.location.origin)
   const [search, setSearch] = useState("")
-  const root = base.trim().replace(/\/+$/, "")
+  let root = base.trim()
+  while (root.length > 1 && root.endsWith("/")) root = root.slice(0, -1)
 
   const courses = useQuery({
     queryKey: ["admin-courses-share"],

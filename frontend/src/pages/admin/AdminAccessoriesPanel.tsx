@@ -24,10 +24,11 @@ export default function AdminAccessoriesPanel({ product }: { product: Product })
     queryKey: ["admin-accessories", product.slug],
     queryFn: () => accessoriesApi.list(product.slug),
   })
-  useEffect(() => {
+  const [synced, setSynced] = useState(current.data)
+  if (current.data !== synced) {
+    setSynced(current.data)
     if (current.data) setRows(current.data)
-  }, [current.data])
-
+  }
   useEffect(() => {
     if (!open) return
     function onDown(e: MouseEvent) {
@@ -118,7 +119,6 @@ export default function AdminAccessoriesPanel({ product }: { product: Product })
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault() }}
                 placeholder="Filtrer par nom…"
-                autoFocus
               />
               <label className="flex items-center gap-2 text-xs text-muted">
                 <input type="checkbox" className="h-4 w-4" checked={allKinds} onChange={(e) => setAllKinds(e.target.checked)} />

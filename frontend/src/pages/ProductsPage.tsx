@@ -166,7 +166,7 @@ export default function ProductsPage() {
           </select>
         </div>
 
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label={fr ? "Type" : "Type"}>
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label="Type">
           {([["", fr ? "Tout" : "All"], ["device", fr ? "Appareils" : "Devices"], ["accessory", fr ? "Accessoires" : "Accessories"], ["bundle", "Packs"]] as const).map(([v, l]) => (
             <button key={v || "all"} type="button" aria-pressed={kind === v} onClick={() => update({ kind: v })} className={chip(kind === v)}>
               {l}

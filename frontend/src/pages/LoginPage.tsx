@@ -47,7 +47,7 @@ export default function LoginPage() {
       toast.success(t("auth.login_ok"))
       await fetchCart().catch(() => undefined)
       const logged = useAuthStore.getState().user
-      navigate(target(logged), { replace: true })
+      void navigate(target(logged), { replace: true })
     } catch (err) {
       const fields = getFieldErrors(err)
       setFieldErrors(fields)

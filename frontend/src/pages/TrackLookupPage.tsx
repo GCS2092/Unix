@@ -108,7 +108,7 @@ export default function TrackLookupPage() {
       return
     }
     setMessage(null)
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.replace(/\D/g, "").length < 8) {
+    if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email.trim()) && email.replace(/\D/g, "").length < 8) {
       setMessage(T.emailNeeded)
       return
     }

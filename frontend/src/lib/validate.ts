@@ -19,7 +19,7 @@ export const msg = {
 
 export const isEmail = (v: string) => {
   const t = v.trim()
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) && !t.includes("..") && !t.startsWith(".") && !/\.@|@\./.test(t)
+  return /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(t) && !t.includes("..") && !t.startsWith(".") && !/\.@|@\./.test(t)
 }
 
 export const phoneDigits = (v: string) => v.replace(/\D/g, "")

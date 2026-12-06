@@ -140,7 +140,7 @@
         Période : {{ $periods[$d['range']] ?? $d['range'] }} · Édité le {{ $generatedAt->format('d/m/Y à H:i') }}
     </p>
 
-    <table class="kpi">
+    <table class="kpi" role="presentation">
         <tr>
             @foreach ($kpis as [$label, $value, $delta])
                 <td>
@@ -162,7 +162,7 @@
             @if (! empty($sec['note']))
                 <p class="muted" style="margin: 0 0 3px">{{ $sec['note'] }}</p>
             @endif
-            <table>
+            <table role="presentation">
                 @foreach ($sec['rows'] as $r)
                     <tr>
                         <td style="width: 34%">{{ $r['label'] }}</td>

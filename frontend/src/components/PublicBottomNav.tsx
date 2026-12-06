@@ -29,7 +29,7 @@ export default function PublicBottomNav() {
 
   return (
     <nav
-      aria-label={fr ? "Navigation" : "Navigation"}
+      aria-label="Navigation"
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] transition-transform duration-200 md:hidden ${typing ? "translate-y-full" : ""}`}
     >
       <ul className="mx-auto grid h-16 max-w-xl grid-cols-5">

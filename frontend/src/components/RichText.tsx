@@ -16,10 +16,10 @@ function parse(src: string): Block[] {
   for (const raw of src.replace(/\r/g, "").split("\n")) {
     const line = raw.trim()
     if (!line) { flushP(); flushL(); continue }
-    const h = /^#{1,3}\s+(.*)$/.exec(line)
+    const h = /^#{1,3}\s+(\S.*)$/.exec(line)
     if (h) { flushP(); flushL(); out.push({ type: "h", text: h[1] }); continue }
-    const b = /^[-•*]\s+(.*)$/.exec(line)
-    const o = /^\d+[.)]\s+(.*)$/.exec(line)
+    const b = /^[-•*]\s+(\S.*)$/.exec(line)
+    const o = /^\d+[.)]\s+(\S.*)$/.exec(line)
     if (b || o) {
       flushP()
       const ordered = !!o

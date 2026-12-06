@@ -86,7 +86,7 @@
 <body>
 <div class="bar"></div>
 <div class="wrap">
-    <table>
+    <table role="presentation">
         <tr>
             <td style="width:55%; vertical-align:top;">
                 @if ($logo)<img src="{{ $logo }}" alt="{{ $s['name'] ?? '' }}" style="height:52px; margin-bottom:6px;"><br>@endif
@@ -106,7 +106,7 @@
         </tr>
     </table>
 
-    <table class="meta">
+    <table class="meta" role="presentation">
         <tr>
             <td><div class="k">{{ $T('Livraison prévue', 'Expected delivery') }}</div><div class="v">{{ $po->expected_date?->format('d/m/Y') ?: '—' }}</div></td>
             <td><div class="k">{{ $T('Établi par', 'Prepared by') }}</div><div class="v">{{ $po->creator?->name ?: '—' }}</div></td>
@@ -115,7 +115,7 @@
         </tr>
     </table>
 
-    <table style="margin-top:16px;">
+    <table style="margin-top:16px;" role="presentation">
         <tr>
             <td style="width:50%; padding-right:8px; vertical-align:top;">
                 <div class="box">
@@ -164,15 +164,15 @@
         </tbody>
     </table>
 
-    <table style="margin-top:8px;">
+    <table style="margin-top:8px;" role="presentation">
         <tr>
             <td style="width:55%;"></td>
             <td style="width:45%;">
-                <table class="total">
+                <table class="total" role="presentation">
                     <tr><td class="muted">{{ $T('Sous-total HT', 'Subtotal excl. VAT') }}</td><td class="r">{{ $money($items->sum(fn ($l) => $l->quantity_ordered * (int) ($l->unit_cost ?? 0))) }}</td></tr>
                     <tr><td class="muted">{{ $T('Livraison / autres', 'Shipping / other') }}</td><td class="r">—</td></tr>
                 </table>
-                <table><tr class="grand"><td>{{ $T('TOTAL', 'TOTAL') }}</td><td class="r">{{ $money($po->total_amount) }}</td></tr></table>
+                <table role="presentation"><tr class="grand"><td>{{ $T('TOTAL', 'TOTAL') }}</td><td class="r">{{ $money($po->total_amount) }}</td></tr></table>
             </td>
         </tr>
     </table>
@@ -184,7 +184,7 @@
         </div>
     @endif
 
-    <table class="sig">
+    <table class="sig" role="presentation">
         <tr>
             <td><div class="inner"><div class="t">{{ $T('Établi par', 'Prepared by') }}</div><div class="line">{{ $T('Nom', 'Name') }}</div><div class="line" style="margin-top:12px;">{{ $T('Date', 'Date') }}</div><div class="line" style="margin-top:12px; height:34px;">{{ $T('Signature', 'Signature') }}</div></div></td>
             <td><div class="inner"><div class="t">{{ $T('Bon pour accord (fournisseur)', 'Approved by (supplier)') }}</div><div class="line">{{ $T('Nom', 'Name') }}</div><div class="line" style="margin-top:12px;">{{ $T('Date', 'Date') }}</div><div class="line" style="margin-top:12px; height:34px;">{{ $T('Signature et cachet', 'Signature and stamp') }}</div></div></td>

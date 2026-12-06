@@ -169,7 +169,7 @@ function AdjustDrawer({ row, onClose, onDone }: { row: StockRow; onClose: () => 
 
         <label className={labelClass}>
           {reason === "inventory" ? "Stock compté" : "Quantité"}
-          <input type="number" step={1} inputMode="numeric" autoFocus value={qty} onChange={(e) => setQty(e.target.value)} className={`${inputClass} mt-1`} />
+          <input type="number" step={1} inputMode="numeric" ref={(el) => el?.focus()} value={qty} onChange={(e) => setQty(e.target.value)} className={`${inputClass} mt-1`} />
         </label>
         {(reason === "restock" || reason === "damage") && (
           <div className="-mt-2 flex flex-wrap gap-2">
@@ -242,7 +242,7 @@ function QuickStock({ row, onDone, onError }: { row: StockRow; onDone: () => Pro
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-1">
-      <input type="number" min={0} step={1} inputMode="numeric" autoFocus value={val} onChange={(e) => setVal(e.target.value)}
+      <input type="number" min={0} step={1} inputMode="numeric" ref={(el) => el?.focus()} value={val} onChange={(e) => setVal(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") setEditing(false) }}
         aria-label="Nouveau stock" className="min-h-[40px] w-20 rounded-lg border border-line bg-surface px-2 py-1 text-right outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
       <button type="button" disabled={save.isPending} onClick={commit}
@@ -355,7 +355,7 @@ export default function AdminStockPage() {
   const s = overview.data?.summary
   const threshold = s?.low_stock_threshold ?? 5
   const rows = overview.data?.data ?? []
-  const jRows = journal.data?.data ?? []
+  const jRows = useMemo(() => journal.data?.data ?? [], [journal.data])
   const label = (r: string) => REASONS[r] ?? r
   const pickFilter = (f: StockFilter) => { setTab("inventory"); setFilter(filter === f ? "" : f); setPage(1) }
   const showHistory = (r: StockRow) => { setJProduct({ id: r.id, name: r.name }); setJPage(1); setTab("journal") }

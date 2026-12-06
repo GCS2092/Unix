@@ -118,17 +118,15 @@ export default function TourHost() {
 
         // Mobile admin : le menu est un tiroir, on l'ouvre quand on arrive sur ses etapes
         if (adminDrawer && !side && nextSide) {
-          popover.onNextClick = async (_el, _step, { driver: d }) => {
+          popover.onNextClick = (_el, _step, { driver: d }) => {
             setMenu(true)
-            await sleep(340)
-            d.moveNext()
+            void sleep(340).then(() => d.moveNext())
           }
         }
         if (adminDrawer && side && !prevSide && i > 0) {
-          popover.onPrevClick = async (_el, _step, { driver: d }) => {
+          popover.onPrevClick = (_el, _step, { driver: d }) => {
             setMenu(false)
-            await sleep(340)
-            d.movePrevious()
+            void sleep(340).then(() => d.movePrevious())
           }
         }
 

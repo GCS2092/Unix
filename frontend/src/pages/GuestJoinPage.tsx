@@ -95,7 +95,6 @@ export default function GuestJoinPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
-            autoFocus
             className="mb-4 mt-1 min-h-[44px] w-full rounded-lg border border-line bg-surface px-3 text-sm"
           />
           <Button type="submit" loading={request.isPending} disabled={name.trim().length < 2}>Continuer</Button>

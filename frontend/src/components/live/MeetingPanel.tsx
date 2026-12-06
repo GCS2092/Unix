@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useId, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { meetingApi, type MeetingSettings } from "../../api/meeting"
 import { getErrorMessage } from "../../lib/errors"
@@ -10,6 +10,7 @@ export default function MeetingPanel({ courseId }: { courseId: number }) {
   const key = ["meeting", courseId]
   const input = useRef<HTMLInputElement>(null)
   const [copied, setCopied] = useState(false)
+  const modeId = useId()
 
   const q = useQuery({
     queryKey: key,
@@ -63,21 +64,22 @@ export default function MeetingPanel({ courseId }: { courseId: number }) {
     <div className="rounded-card border border-line bg-surface p-4 shadow-card">
       <h2 className="font-semibold">Reunion et invitations</h2>
 
-      <label className="mt-3 flex cursor-pointer items-start gap-3">
+      <div className="mt-3 flex cursor-pointer items-start gap-3">
         <input
+          id={modeId}
           type="checkbox"
           className="mt-1 h-5 w-5"
           checked={!!q.data?.meeting_mode}
           disabled={toggle.isPending}
           onChange={(e) => toggle.mutate(e.target.checked)}
         />
-        <span>
+        <label htmlFor={modeId} className="cursor-pointer">
           <span className="block text-sm font-semibold">Mode reunion (tout le monde peut parler et activer sa camera)</span>
           <span className="block text-xs text-muted">
             Desactive : mode classe, les participants levent la main et vous les autorisez. Le changement s'applique aux prochaines connexions.
           </span>
-        </span>
-      </label>
+        </label>
+      </div>
 
       <div className="mt-4">
         <label htmlFor="invite-link" className="block text-sm font-semibold">Lien d'invitation (sans compte)</label>

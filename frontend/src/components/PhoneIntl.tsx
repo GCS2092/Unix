@@ -73,7 +73,7 @@ export default function PhoneField(props: {
       return
     }
     // En suppression on ne reformate pas (sinon on ne peut pas effacer un espace).
-    onChange(raw.length < value.length ? raw.replace(/[^\d]+$/, "") : new AsYouType(country).input(raw))
+    onChange(raw.length < value.length ? raw.replace(/\D+$/, "") : new AsYouType(country).input(raw))
   }
 
   function onSearchKey(e: KeyboardEvent<HTMLInputElement>) {
@@ -119,7 +119,7 @@ export default function PhoneField(props: {
         <div className="absolute left-0 right-0 z-30 mt-1 overflow-hidden rounded-xl border border-line bg-surface shadow-card-lg sm:right-auto sm:w-80">
           <div className="border-b border-line p-2">
             <input
-              autoFocus type="search" value={query} autoComplete="off" spellCheck={false}
+              type="search" value={query} autoComplete="off" spellCheck={false}
               placeholder={t("px.signup.phone_search", { defaultValue: "Rechercher un pays ou un indicatif" })}
               onChange={(e) => { setQuery(e.target.value); setActive(0) }}
               onKeyDown={onSearchKey}

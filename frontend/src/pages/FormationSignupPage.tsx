@@ -91,7 +91,6 @@ export default function FormationSignupPage() {
   const user = useAuthStore((s) => s.user)
   const authLoading = useAuthStore((s) => s.loading)
   const login = useAuthStore((s) => s.login)
-  const lock = useRef(false)
   usePageTitle(t("px.signup.page_title", { defaultValue: "Inscription à une formation" }))
 
   const countries = useMemo(() => countryOptions(lang), [lang])
@@ -161,7 +160,7 @@ export default function FormationSignupPage() {
   }
 
   if (authLoading) return <PageLoader />
-  if (user && !lock.current && !done) {
+  if (user && !loading && !done) {
     if (user.is_admin) return <Navigate to="/admin" replace />
     return <Navigate to={slugParam ? `/formations/${slugParam}` : "/etudiant/catalogue"} replace />
   }
@@ -270,7 +269,6 @@ export default function FormationSignupPage() {
     const cleanName = name.trim().replace(/\s+/g, " ")
     const parsedPhone = parsePhone()
 
-    lock.current = true
     setLoading(true)
     try {
       if (mode === "signup") {
@@ -294,7 +292,7 @@ export default function FormationSignupPage() {
           setDone({ slug: chosen?.slug ?? null, title: chosen?.title ?? null, created: false })
         } catch (err) {
           toast.error(getErrorMessage(err))
-          navigate(chosen ? `/formations/${chosen.slug}` : "/etudiant/catalogue", { replace: true })
+          void navigate(chosen ? `/formations/${chosen.slug}` : "/etudiant/catalogue", { replace: true })
         }
       }
     } catch (err) {
@@ -304,7 +302,6 @@ export default function FormationSignupPage() {
       if (Object.keys(fields).length === 0) setError(getErrorMessage(err))
       else if (mode === "signup") { const known = STEP_FIELDS.flat(); if (!Object.keys(fields).some((k) => known.includes(k))) setError(Object.values(fields)[0] ?? getErrorMessage(err)); setStep(stepOf(fields)) }
     } finally {
-      lock.current = false
       setLoading(false)
     }
   }

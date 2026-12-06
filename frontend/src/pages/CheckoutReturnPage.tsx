@@ -89,7 +89,7 @@ export default function CheckoutReturnPage() {
         </div>
       )}
       {(() => {
-        let tk = ""
+        let tk: string
         try { tk = sessionStorage.getItem("track:" + transactionId) ?? "" } catch { tk = "" }
         if (!tk) return null
         const link = `${window.location.origin}/suivi/${tk}`

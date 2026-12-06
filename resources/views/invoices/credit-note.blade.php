@@ -51,7 +51,7 @@
 <body>
 <div class="bar"></div><div class="bar2"></div>
 <div class="wrap">
-    <table><tr>
+    <table role="presentation"><tr>
         <td style="width:55%; vertical-align:top;">
             @if ($logo)<img src="{{ $logo }}" alt="{{ $name }}" style="height:54px; margin-bottom:6px;"><br>@endif
             <span class="name">{{ $name }}</span><br>
@@ -65,7 +65,7 @@
         </td>
     </tr></table>
 
-    <table style="margin-top:22px;"><tr>
+    <table style="margin-top:22px;" role="presentation"><tr>
         <td style="width:52%; padding-right:10px; vertical-align:top;">
             <div class="box">
                 <div class="label">{{ $T('Client', 'Customer') }}</div>
@@ -100,10 +100,10 @@
         </tbody>
     </table>
 
-    <table style="margin-top:10px;"><tr>
+    <table style="margin-top:10px;" role="presentation"><tr>
         <td style="width:52%;"></td>
         <td style="width:48%;">
-            <table class="tot">
+            <table class="tot" role="presentation">
                 <tr><td class="muted">{{ $T('Sous-total', 'Subtotal') }}</td><td class="r">{{ $money($note->subtotal) }}</td></tr>
                 <tr><td class="muted">{{ $T('Livraison', 'Delivery') }}</td><td class="r">{{ $money($note->delivery_fee) }}</td></tr>
                 @if ($vatOn)
@@ -111,7 +111,7 @@
                     <tr><td class="muted">{{ $T('TVA', 'VAT') }} {{ $rate }}%</td><td class="r">{{ $money($vat) }}</td></tr>
                 @endif
             </table>
-            <table><tr class="grand"><td>{{ $T('TOTAL À RESTITUER', 'TOTAL CREDITED') }}{{ $vatOn ? ' TTC' : '' }}</td><td class="r">- {{ $money($total) }}</td></tr></table>
+            <table role="presentation"><tr class="grand"><td>{{ $T('TOTAL À RESTITUER', 'TOTAL CREDITED') }}{{ $vatOn ? ' TTC' : '' }}</td><td class="r">- {{ $money($total) }}</td></tr></table>
         </td>
     </tr></table>
 </div>

@@ -23,7 +23,7 @@ class VerifyEmailNotification extends Notification
     {
         return URL::temporarySignedRoute('api.v1.auth.verify-email', now()->addHours(24), [
             'id' => $user->id,
-            'hash' => sha1(strtolower((string) $user->email)),
+            'hash' => hash('sha256', strtolower((string) $user->email)),
         ]);
     }
 

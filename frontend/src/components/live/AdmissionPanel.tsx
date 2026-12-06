@@ -1,3 +1,4 @@
+import { useId } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { meetingApi } from "../../api/meeting"
 import { getErrorMessage } from "../../lib/errors"
@@ -7,6 +8,7 @@ import Button from "../Button"
 export default function AdmissionPanel({ courseId }: { courseId: number }) {
   const qc = useQueryClient()
   const key = ["meeting", courseId]
+  const admitId = useId()
 
   const settings = useQuery({
     queryKey: key,
@@ -51,21 +53,22 @@ export default function AdmissionPanel({ courseId }: { courseId: number }) {
     <div className="rounded-card border border-line bg-surface p-4 shadow-card">
       <h2 className="font-semibold">Admission des invités</h2>
 
-      <label className="mt-3 flex cursor-pointer items-start gap-3">
+      <div className="mt-3 flex cursor-pointer items-start gap-3">
         <input
+          id={admitId}
           type="checkbox"
           className="mt-1 h-5 w-5"
           checked={enabled}
           disabled={toggle.isPending || settings.isLoading}
           onChange={(e) => toggle.mutate(e.target.checked)}
         />
-        <span>
+        <label htmlFor={admitId} className="cursor-pointer">
           <span className="block text-sm font-semibold">Je dois autoriser chaque invité avant qu'il entre</span>
           <span className="block text-xs text-muted">
             Les étudiants inscrits entrent librement. Seules les personnes arrivant avec le lien d'invitation attendent votre accord.
           </span>
-        </span>
-      </label>
+        </label>
+      </div>
 
       {enabled && (
         <div className="mt-4">

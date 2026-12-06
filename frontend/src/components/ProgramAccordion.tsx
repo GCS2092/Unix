@@ -11,7 +11,7 @@ function split(src: string): { intro: string; sections: Section[] } {
   const intro: string[] = []
   let cur: { title: string; body: string[] } | null = null
   for (const raw of src.replace(/\r/g, "").split("\n")) {
-    const h = /^#{1,3}\s+(.*)$/.exec(raw.trim())
+    const h = /^#{1,3}\s+(\S.*)$/.exec(raw.trim())
     if (h) {
       if (cur) sections.push({ title: cur.title, body: cur.body.join("\n") })
       cur = { title: h[1], body: [] }

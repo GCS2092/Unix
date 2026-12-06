@@ -11,7 +11,7 @@ const ISSUE_CHUNK = 10
 const FILE_CHUNK = 20
 
 const slug = (s: string) =>
-  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "certificat"
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").replace(/-+$/, "") || "certificat"
 
 type Busy = "send" | "file" | "issue" | null
 

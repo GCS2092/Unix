@@ -183,7 +183,7 @@ export default function HomePage() {
   function submitSearch(e: FormEvent) {
     e.preventDefault()
     const q = search.trim()
-    navigate(q ? `/boutique?q=${encodeURIComponent(q)}` : "/boutique")
+    void navigate(q ? `/boutique?q=${encodeURIComponent(q)}` : "/boutique")
   }
 
   return (

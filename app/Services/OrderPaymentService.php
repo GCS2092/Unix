@@ -56,7 +56,7 @@ class OrderPaymentService
             return;
         }
 
-        $eventKey = 'cinetpay:'.$transactionId.':'.md5(json_encode($payload));
+        $eventKey = 'cinetpay:'.$transactionId.':'.hash('sha256', (string) json_encode($payload));
 
         if (PaymentWebhookEvent::query()->where('event_key', $eventKey)->exists()) {
             return;

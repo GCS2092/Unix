@@ -82,7 +82,7 @@ export default function AccessoriesSection({ device, quantity, accessories }: Pr
       </ul>
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
         <p className="text-sm text-muted">
-          {en ? "Total" : "Total"} : <span className="text-lg font-extrabold text-primary">{formatPrice(total)}</span>
+          Total : <span className="text-lg font-extrabold text-primary">{formatPrice(total)}</span>
         </p>
         <div className="min-w-0 max-w-xs flex-1">
           <Button full loading={busy} disabled={nothing} onClick={() => void addAll()}>

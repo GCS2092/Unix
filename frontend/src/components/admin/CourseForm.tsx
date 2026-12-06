@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useEffect, useId, useRef, useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { adminApi, type AdminCourse, type CoursePayload } from "../../api/admin"
@@ -87,6 +87,7 @@ export default function CourseForm({ course, canAssign, onDone }: { course: Admi
   const [room, setRoom] = useState(course?.livekit_room ?? "")
   const [duration, setDuration] = useState(course?.duration_seconds ? String(Math.round(course.duration_seconds / 60)) : "")
   const [published, setPublished] = useState(course?.is_published ?? false)
+  const publishedId = useId()
   const [instructor, setInstructor] = useState(course?.instructor_id ? String(course.instructor_id) : "")
   const [error, setError] = useState<string | null>(null)
   const [level, setLevel] = useState<string>(course?.level ?? "")
@@ -452,13 +453,13 @@ export default function CourseForm({ course, canAssign, onDone }: { course: Admi
               </div>
             </fieldset>
 
-            <label className="flex min-h-[56px] cursor-pointer items-center justify-between gap-4 rounded-xl border border-line bg-page px-4 py-3 text-sm">
-              <span>
+            <div className="flex min-h-[56px] cursor-pointer items-center justify-between gap-4 rounded-xl border border-line bg-page px-4 py-3 text-sm">
+              <label htmlFor={publishedId} className="cursor-pointer">
                 <span className="block font-semibold">{t("admin.published_label")}</span>
                 <span className="block text-xs text-muted">{published ? "Visible dans le catalogue." : "Brouillon : invisible pour les étudiants."}</span>
-              </span>
-              <input type="checkbox" className="h-6 w-6 shrink-0" checked={published} onChange={(e) => setPublished(e.target.checked)} />
-            </label>
+              </label>
+              <input id={publishedId} type="checkbox" className="h-6 w-6 shrink-0" checked={published} onChange={(e) => setPublished(e.target.checked)} />
+            </div>
 
             <dl className="grid gap-2 rounded-xl bg-primary/5 p-4 text-sm sm:grid-cols-2">
               <div><dt className="text-xs text-muted">Titre</dt><dd className="truncate font-semibold">{title.trim() || "—"}</dd></div>

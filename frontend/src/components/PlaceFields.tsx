@@ -162,15 +162,17 @@ const CACHE = new Map<string, Opt[]>()
 function useRemoteCities(query: string, country: string, lang: string, enabled: boolean) {
   const q = query.trim()
   const key = `${lang}|${country}|${norm(q)}`
-  const [items, setItems] = useState<Opt[]>([])
-  const [busy, setBusy] = useState(false)
+  const active = enabled && q.length >= 2
+  const [state, setState] = useState({ key, active, items: [] as Opt[], busy: false })
+
+  if (state.key !== key || state.active !== active) {
+    const hit = active ? CACHE.get(key) : undefined
+    setState({ key, active, items: hit ?? [], busy: active && !hit })
+  }
 
   useEffect(() => {
-    if (!enabled || q.length < 2) { setBusy(false); return }
-    const hit = CACHE.get(key)
-    if (hit) { setItems(hit); setBusy(false); return }
+    if (!active || CACHE.has(key)) return
     const ctrl = new AbortController()
-    setBusy(true)
     const timer = window.setTimeout(async () => {
       try {
         const qs = new URLSearchParams({ name: q, count: "8", language: lang, format: "json" })
@@ -185,17 +187,17 @@ function useRemoteCities(query: string, country: string, lang: string, enabled: 
           sub: [r.admin1, country ? "" : r.country].filter(Boolean).join(", ") || undefined,
         }))
         CACHE.set(key, list)
-        setItems(list)
+        setState((s) => (s.key === key ? { ...s, items: list } : s))
       } catch {
         // Hors ligne, quota, abandon : on garde la liste locale et la saisie libre.
       } finally {
-        if (!ctrl.signal.aborted) setBusy(false)
+        if (!ctrl.signal.aborted) setState((s) => (s.key === key ? { ...s, busy: false } : s))
       }
     }, 300)
     return () => { window.clearTimeout(timer); ctrl.abort() }
-  }, [enabled, q, key, country, lang])
+  }, [active, key, q, country, lang])
 
-  return { items: enabled && q.length >= 2 ? items : [], busy }
+  return { items: state.items, busy: state.busy }
 }
 
 export function CityInput(props: {

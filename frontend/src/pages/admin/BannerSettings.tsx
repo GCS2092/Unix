@@ -57,7 +57,7 @@ function Slot({ slot, title, url, hidden }: { slot: BannerSlot; title: string; u
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-semibold">{title}</p>
-        {url && <Pill tone={hidden ? "neutral" : "success"} dot>{hidden ? (fr ? "Masquée" : "Hidden") : (fr ? "Visible" : "Visible")}</Pill>}
+        {url && <Pill tone={hidden ? "neutral" : "success"} dot>{hidden ? (fr ? "Masquée" : "Hidden") : "Visible"}</Pill>}
       </div>
 
       <ImageDrop onFile={pick} disabled={up.isPending}>

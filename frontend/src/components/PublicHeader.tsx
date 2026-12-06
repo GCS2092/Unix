@@ -19,8 +19,8 @@ export default function PublicHeader() {
 
   const goBack = () => {
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0
-    if (idx > 0) navigate(-1)
-    else navigate(fallback)
+    if (idx > 0) void navigate(-1)
+    else void navigate(fallback)
   }
 
   const tabs = [

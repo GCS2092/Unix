@@ -73,10 +73,7 @@ export default function ImageZoom({ src, alt, ratio, className = "", footer }: P
             ✕
           </button>
 
-          <div
-            className="flex min-h-0 flex-1 overflow-auto [touch-action:pan-x_pan-y_pinch-zoom]"
-            onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}
-          >
+          <div className="flex min-h-0 flex-1 overflow-auto [touch-action:pan-x_pan-y_pinch-zoom]">
             <img
               src={src}
               alt={alt}

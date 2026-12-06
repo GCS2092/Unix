@@ -216,7 +216,7 @@ export default function AdminPurchaseOrderPrintPage() {
           <div data-tour="po-print-parties" className="grid gap-3 sm:grid-cols-2">
             <Party title={fr ? "Fournisseur" : "Supplier"}>
               <p className="text-base font-bold">{supplier?.name ?? "—"}</p>
-              <Info label={fr ? "Contact" : "Contact"} value={supplier?.contact_name} />
+              <Info label="Contact" value={supplier?.contact_name} />
               <Info label={fr ? "Téléphone" : "Phone"} value={supplier?.phone} />
               <Info label="E-mail" value={supplier?.email} />
               <Info label={fr ? "Adresse" : "Address"} value={supplierAddress || null} />
@@ -240,7 +240,7 @@ export default function AdminPurchaseOrderPrintPage() {
                   {showReceived && <th className="w-16 px-2.5 py-2.5 text-center font-semibold">{fr ? "Reçu" : "Rec'd"}</th>}
                   {showReceived && <th className="w-16 px-2.5 py-2.5 text-center font-semibold">{fr ? "Reste" : "Left"}</th>}
                   <th className="w-28 px-2.5 py-2.5 text-right font-semibold">{fr ? "Prix unitaire" : "Unit price"}</th>
-                  <th className="w-28 rounded-tr-lg px-2.5 py-2.5 text-right font-semibold">{fr ? "Total" : "Total"}</th>
+                  <th className="w-28 rounded-tr-lg px-2.5 py-2.5 text-right font-semibold">Total</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -306,7 +306,7 @@ export default function AdminPurchaseOrderPrintPage() {
                 <div key={title} className="rounded-lg border border-line p-3.5">
                   <p className="text-xs font-bold text-primary">{title}</p>
                   <p className="mt-4 border-b border-dashed border-line pb-1 text-xs text-muted">{fr ? "Nom" : "Name"} :</p>
-                  <p className="mt-4 border-b border-dashed border-line pb-1 text-xs text-muted">{fr ? "Date" : "Date"} :</p>
+                  <p className="mt-4 border-b border-dashed border-line pb-1 text-xs text-muted">Date :</p>
                   <p className="mt-4 h-16 text-xs text-muted">{fr ? "Signature et cachet" : "Signature and stamp"} :</p>
                 </div>
               ))}

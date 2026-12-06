@@ -74,7 +74,7 @@ export default function PortalLogin(p: PortalLoginProps) {
         if (logged && p.deniedTo) {
           toast.info(p.denied)
           await useCartStore.getState().fetch().catch(() => undefined)
-          navigate(p.deniedTo, { replace: true })
+          void navigate(p.deniedTo, { replace: true })
           return
         }
         await logout().catch(() => undefined)
@@ -83,7 +83,7 @@ export default function PortalLogin(p: PortalLoginProps) {
         return
       }
       toast.success(t("auth.login_ok"))
-      navigate(from, { replace: true })
+      void navigate(from, { replace: true })
     } catch (err) {
       const fields = getFieldErrors(err)
       setFieldErrors(fields)

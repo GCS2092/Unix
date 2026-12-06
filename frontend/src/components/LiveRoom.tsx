@@ -113,7 +113,7 @@ export default function LiveRoom({ courseId, live, studio = false, guest, autoJo
   const leave = useCallback(() => {
     const r = room.current
     room.current = null
-    r?.disconnect()
+    void r?.disconnect()
   }, [])
 
   // Salle d'attente : on entre automatiquement des que le direct demarre
@@ -240,7 +240,7 @@ export default function LiveRoom({ courseId, live, studio = false, guest, autoJo
       if (room.current !== r) return
       setPhase("connected")
     } catch (e) {
-      r.disconnect()
+      void r.disconnect()
       if (room.current === r) room.current = null
       setMessage(getErrorMessage(e))
       setPhase("error")

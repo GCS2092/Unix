@@ -103,6 +103,7 @@ export default function CoursePlayerPage() {
 
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow) return
+      if (origin !== "*" && e.origin !== origin) return
       let d: PlayerMsg
       try {
         d = (typeof e.data === "string" ? JSON.parse(e.data) : e.data) as PlayerMsg

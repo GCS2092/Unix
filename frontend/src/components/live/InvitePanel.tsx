@@ -10,7 +10,7 @@ interface Props {
   courses: { id: number; title: string }[]
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 
 export default function InvitePanel({ courseId, courses }: Props) {
   const [filter, setFilter] = useState("")
@@ -125,9 +125,9 @@ export default function InvitePanel({ courseId, courses }: Props) {
           const inThis = u.courses.some((c) => c.id === courseId)
           return (
             <li key={u.id}>
-              <label className="flex cursor-pointer items-start gap-3 px-3 py-2 hover:bg-page">
-                <input type="checkbox" className="mt-1 h-5 w-5" checked={selected.has(u.id)} onChange={() => toggle(u.id)} />
-                <span className="min-w-0 flex-1">
+              <div className="flex cursor-pointer items-start gap-3 px-3 py-2 hover:bg-page">
+                <input id={`invite-${u.id}`} type="checkbox" className="mt-1 h-5 w-5" checked={selected.has(u.id)} onChange={() => toggle(u.id)} />
+                <label htmlFor={`invite-${u.id}`} className="min-w-0 flex-1 cursor-pointer">
                   <span className="block truncate text-sm font-medium">{u.name}</span>
                   <span className="block truncate text-xs text-muted">{u.email}</span>
                   <span className="mt-1 flex flex-wrap gap-1">
@@ -143,8 +143,8 @@ export default function InvitePanel({ courseId, courses }: Props) {
                       </span>
                     )}
                   </span>
-                </span>
-              </label>
+                </label>
+              </div>
             </li>
           )
         })}

@@ -22,7 +22,7 @@ class CheckoutController extends Controller
         // Anti double envoi : une cle par tentative, reservee 120 s (atomique)
         $idem = $request->input('idempotency_key');
         if (is_string($idem) && preg_match('/^[A-Za-z0-9-]{16,64}$/', $idem) === 1) {
-            $lock = 'checkout-idem:'.sha1(($request->user()?->id ?? $request->ip()).'|'.$idem);
+            $lock = 'checkout-idem:'.hash('sha256', ($request->user()?->id ?? $request->ip()).'|'.$idem);
             if (! Cache::add($lock, 1, 120)) {
                 return response()->json(['message' => app()->getLocale() === 'en'
                     ? 'This order is already being processed.'

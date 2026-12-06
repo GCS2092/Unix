@@ -45,8 +45,8 @@ export default function PaymentProof({ orderId }: { orderId: number }) {
         {"Voir la capture jointe"}
       </button>
       {open && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Capture du paiement" onClick={close}>
-          <div className="max-h-[90vh] w-full max-w-md overflow-auto rounded-card border border-line bg-surface p-3 shadow-card-lg" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Capture du paiement">
+          <div className="max-h-[90vh] w-full max-w-md overflow-auto rounded-card border border-line bg-surface p-3 shadow-card-lg">
             {!url && !failed && <p className="py-8 text-center text-muted">{"Chargement\u2026"}</p>}
             {failed && <p role="alert" className="py-8 text-center text-danger">{"Capture introuvable ou d\u00e9j\u00e0 supprim\u00e9e."}</p>}
             {url && <img src={url} alt="Capture du paiement" className="max-h-[75vh] w-full object-contain" />}

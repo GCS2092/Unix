@@ -102,7 +102,7 @@ export default function AdminManualOrderPage() {
     onSuccess: async (res) => {
       toast.success(L("Commande créée.", "Order created."))
       await Promise.all(["admin-orders", "admin-dashboard", "admin-nav-badge", "admin-stock", "admin-customers"].map((k) => qc.invalidateQueries({ queryKey: [k] })))
-      navigate(`/admin/boutique/commandes?q=${res.data.data.id}`)
+      void navigate(`/admin/boutique/commandes?q=${res.data.data.id}`)
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   })

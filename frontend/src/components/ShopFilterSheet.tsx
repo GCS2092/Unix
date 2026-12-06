@@ -64,12 +64,12 @@ export default function ShopFilterSheet(props: {
             <div className="flex items-center gap-2">
               <input
                 type="text" inputMode="numeric" value={d.min} onChange={(e) => setD((s) => ({ ...s, min: digits(e.target.value) }))}
-                placeholder={fr ? "Minimum" : "Minimum"} aria-label={fr ? "Prix minimum" : "Minimum price"} aria-invalid={bad || undefined} className={input}
+                placeholder="Minimum" aria-label={fr ? "Prix minimum" : "Minimum price"} aria-invalid={bad || undefined} className={input}
               />
               <span className="text-muted" aria-hidden="true">&ndash;</span>
               <input
                 type="text" inputMode="numeric" value={d.max} onChange={(e) => setD((s) => ({ ...s, max: digits(e.target.value) }))}
-                placeholder={fr ? "Maximum" : "Maximum"} aria-label={fr ? "Prix maximum" : "Maximum price"} aria-invalid={bad || undefined} className={input}
+                placeholder="Maximum" aria-label={fr ? "Prix maximum" : "Maximum price"} aria-invalid={bad || undefined} className={input}
               />
             </div>
             {bad && <p role="alert" className="mt-1.5 text-xs text-danger">{fr ? "Le minimum dépasse le maximum." : "Minimum is higher than maximum."}</p>}

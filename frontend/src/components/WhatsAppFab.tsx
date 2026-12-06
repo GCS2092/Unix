@@ -30,7 +30,7 @@ const ghostCls = "min-h-[44px] rounded-lg px-3 text-sm font-semibold text-muted 
 const fieldCls =
   "min-h-[44px] w-full rounded-lg border border-line bg-surface px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_RE = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 
 export default function WhatsAppFab() {
   const { i18n } = useTranslation()

@@ -170,7 +170,6 @@ export default function Gallery({ images, thumbs, alt, ratio = "aspect-[4/3] sm:
           <div
             className={`relative flex min-h-0 flex-1 ${zoomed ? "overflow-auto [touch-action:pan-x_pan-y_pinch-zoom]" : "items-center justify-center px-2 [touch-action:pan-y_pinch-zoom]"}`}
             {...(zoomed ? {} : swipe)}
-            onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}
           >
             <img
               src={list[idx]}
