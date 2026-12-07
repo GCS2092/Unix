@@ -1,9 +1,19 @@
 # Deploiement : Render (API) + Vercel (site) + Cloudflare R2 (images) + Gmail (e-mails)
 
-Ordre conseille : 1) R2, 2) Gmail, 3) Render, 4) Vercel, 5) tests.
+Ordre conseille : 1) R2, 2) Gmail, 3) PostgreSQL Render, 4) Web Service Render,
+5) Background Worker Render, 6) Vercel, 7) DNS/domaine, 8) tests.
 Ne jamais mettre une cle dans git : elles se collent dans les tableaux de bord (Render, Vercel) ou dans le .env local.
 
+## Coût mensuel indicatif
+- Cloudflare R2 : 0 $ (tier gratuit : 10 Go + 10M lectures/mois + ZERO frais d'egress — suffisant pour des années)
+- Cloudflare DNS / proxy / SSL : 0 $
+- Render Web Starter : ~7 $ | Background Worker Starter : ~7 $ | PostgreSQL Basic : ~7 $
+- Vercel : 0 $ (Hobby, non commercial) ou ~20 $ (Pro, recommandé pour une activité commerciale)
+- Total : ~21 $ (Vercel Hobby) a ~41 $/mois (Vercel Pro)
+- Les plans gratuits Render (web + PG) ne sont PAS recommandes : cold start ~30 s et la base PG gratuite expire apres 30 jours.
+
 ## 1. Cloudflare R2 (images des pages de presentation et des formations)
+Cloudflare est gratuit pour cet usage : 10 Go de stockage, 10M lectures/mois, et surtout aucun frais de sortie de donnees (contrairement a AWS S3). Le bucket reste prive : l'API sert elle-meme les images.
 1. Cloudflare > R2 > Create bucket (par exemple unix-media).
 2. R2 > Manage API tokens > Create API token, droit "Object Read & Write", limite a ce bucket.
 3. Noter : Access Key ID, Secret Access Key et l'adresse https://<ID_COMPTE>.r2.cloudflarestorage.com.
@@ -61,6 +71,13 @@ frontend/vercel.json relaie /api, /sanctum, /storage et /p vers Render, puis ren
 Variables (Vite les integre a la construction : redeployer apres chaque changement) :
    VITE_WHATSAPP_NUMBER=
 VITE_WHATSAPP_NUMBER : numero international sans + ni espaces.
+
+## 4bis. DNS et Cloudflare (domaine personnalise)
+- domaine.com (+ www) -> Vercel ; api.domaine.com -> Render. SSL automatique des deux cotes.
+- SESSION_DOMAIN=.domaine.com pour partager le cookie de session entre front et API.
+- Cloudflare : DNS et proxy gratuits. Nuance : laisser Vercel en "DNS only" (nuage gris) pour
+eviter les conflits CDN/SSL ; le proxy Cloudflare (nuage orange) peut etre active sur
+api.domaine.com pour la protection DDoS, mais tester avant de le generaliser.
 
 ## 5. Tests apres deploiement
 - /decouvrir ouvert directement dans un nouvel onglet (pas de 404).
