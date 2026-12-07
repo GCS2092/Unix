@@ -27,25 +27,36 @@ Cloudflare est gratuit pour cet usage : 10 Go de stockage, 10M lectures/mois, et
 5. Le bucket peut rester prive : l'API sert elle-meme les images.
 6. Les images deja envoyees en local ne sont pas copiees sur R2 : les renvoyer depuis l'admin.
 
-## 2. Gmail (e-mails de verification et de decision)
-1. Compte Google > Securite > activer la validation en 2 etapes.
-2. myaccount.google.com/apppasswords > creer un mot de passe "UNIX" > copier les 16 caracteres, sans espaces.
-3. Variables :
-   MAIL_MAILER=smtp
-   MAIL_HOST=smtp.gmail.com
-   MAIL_PORT=587
-   MAIL_USERNAME=<ton adresse Gmail>
-   MAIL_PASSWORD=<mot de passe d'application>
-   MAIL_FROM_ADDRESS=<la meme adresse Gmail>
-   MAIL_FROM_NAME=UNIX
-4. ATTENTION : Render bloque le SMTP (ports 25, 465, 587) sur les services gratuits. Gmail demande une instance payante.
-   Sinon, utiliser un service d'envoi par API HTTPS.
-5. Gmail limite les envois quotidiens (environ 500 pour un compte gratuit) : suffisant pour demarrer.
+## 2. Resend (e-mails de verification et de decision) — CHOIX RECOMMANDE
+Resend permet un expediteur professionnel @domaine.com (DKIM/SPF verifies), envoi par API HTTPS
+(aucun port SMTP requis, donc compatible meme avec un plan Render gratuit), et 100 e-mails/jour
+gratuits puis ~20 $/mois pour 50 000.
+1. resend.com > compte > Domains > Add domain : entrer domaine.com.
+2. Resend affiche les enregistrements DNS a creer chez le registrar :
+   - TXT  resend._domainkey  (DKIM)
+   - TXT  @  (SPF : "v=spf1 include:amazonses.com ~all")
+   - Eventuellement un MX/TXT de tracking a ignorer.
+3. Attendre la verification (quelques minutes a quelques heures), statut "Verified".
+4. API Keys > Create : cle "Sending access", domaine restreint a domaine.com.
+5. Variables (Render, Web + Worker) :
+   MAIL_MAILER=resend
+   RESEND_API_KEY=<la cle>
+   MAIL_FROM_ADDRESS=commandes@domaine.com   (ou contact@ selon la boite d'envoi configuree)
+   MAIL_FROM_NAME=BETCC
+6. Tester : php artisan mail:test <votre-email> avec les memes identifiants en local.
+
+## 2bis. Alternative : Gmail SMTP
+Uniquement si Resend pose probleme. Sur Render payant les ports SMTP sont debloques :
+MAIL_MAILER=smtp, MAIL_HOST=smtp.gmail.com, MAIL_PORT=587, MAIL_ENCRYPTION=tls,
+MAIL_USERNAME=<adresse Gmail>, MAIL_PASSWORD=<mot de passe d'application 16 caracteres>,
+MAIL_FROM_ADDRESS=<la meme adresse Gmail>, MAIL_FROM_NAME=BETCC.
+Limites : ~500 e-mails/jour, expediteur @gmail.com (moins professionnel), mot de passe
+d'application a regenerer si le compte change.
 
 ## 3. Render (API Laravel)
 Variables : APP_ENV=production, APP_DEBUG=false, APP_KEY (php artisan key:generate --show),
 APP_URL=https://<ton-site>.vercel.app (adresse PUBLIQUE : Vercel relaie /api vers Render), FRONTEND_URL=la meme adresse, SANCTUM_STATEFUL_DOMAINS=<ton-site>.vercel.app, SESSION_SECURE_COOKIE=true,
-base de donnees, puis les cles R2 et Gmail ci-dessus.
+base de donnees, puis les cles R2 et Resend ci-dessus.
 APP_URL doit etre exacte : elle sert aux liens des e-mails et aux adresses des images.
 CORS : inutile tant que Vercel relaie l'API (meme origine). Sinon, CORS_ALLOWED_ORIGINS=https://<ton-site>.vercel.app.
 Render n'a pas de runtime PHP : le Dockerfile a la racine construit l'API (docker/start.sh lance les migrations, puis Apache sur le port de Render).
@@ -85,9 +96,18 @@ api.domaine.com pour la protection DDoS, mais tester avant de le generaliser.
 - Image envoyee depuis Systeme > Pages de presentation : elle s'affiche et reste apres un redeploiement.
 - Bouton WhatsApp present sur la boutique.
 
-## 6. Avant de passer au plan payant de Render
-- Sur Render gratuit : MAIL_MAILER=log. Rien n'est envoye (verification, decision, certificats, mot de passe oublie) ; les liens sont dans les journaux Render.
-  Ne pas ouvrir le site au public dans cet etat : le mot de passe oublie ne fonctionnerait pas.
-- Valider Gmail avant de payer, en local : creer le mot de passe d'application, le mettre dans le .env local, puis php artisan mail:test <adresse>.
-- Le jour du passage au plan payant : MAIL_MAILER=smtp, MAIL_HOST=smtp.gmail.com, MAIL_PORT=587, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS (la meme adresse Gmail), redeployer, puis tester une inscription.
-- En local, remettre MAIL_MAILER=log une fois les essais finis, pour ne pas envoyer de vrais e-mails pendant le developpement.
+## 6. Notes
+- En local, MAIL_MAILER=log : aucun vrai email n'est envoye pendant le developpement.
+  Pour tester Resend en local : RESEND_API_KEY + MAIL_MAILER=resend dans le .env,
+  puis php artisan mail:test <adresse>. Remettre log ensuite.
+- Resend fonctionne par API HTTPS : pas de blocage de ports comme le SMTP.
+  Le plan payant Render reste recommande pour le Worker et la base PG persistante.
+
+## 7. Notifications push internes (optionnel, chantier a part)
+Les notifications internes actuelles (cloche /etudiant/notifications) sont stockees en base
+de donnees et fonctionnent sans service externe. OneSignal ajouterait du **web push**
+(navigateur ferme, mobile) : SDK JS cote front + appels API cote backend + clés
+ONESIGNAL_APP_ID / ONESIGNAL_REST_API_KEY. Gratuit jusqu'a ~10 000 abonnes.
+Ce n'est PAS un simple reglage : prevoyez une session de developpement dediee.
+Alternative plus legere si besoin : notifications PWA natives (deja partiellement
+en place via vite-plugin-pwa) ou WhatsApp (deja integre pour les clients).
