@@ -2,7 +2,7 @@ import { useState, type ChangeEvent, type ReactNode } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   normalizePresentation, presentationApi,
-  type ImageSlot, type PItem, type PresentationContent, type PresentationSpace,
+  type ImageSlot, type PItem, type PPost, type PresentationContent, type PresentationSpace, type SocialLink,
 } from "../../api/presentation"
 import { getErrorMessage } from "../../lib/errors"
 import { getFieldErrors } from "../../lib/fieldErrors"
@@ -17,7 +17,7 @@ const btnGhost =
 const btnMini =
   "grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface text-sm transition hover:bg-black/5 disabled:opacity-30"
 
-type StrKey = Exclude<keyof PresentationContent, "steps" | "advantages" | "published" | "show_courses" | "show_faq" | "gallery_urls">
+type StrKey = Exclude<keyof PresentationContent, "steps" | "advantages" | "published" | "show_courses" | "show_faq" | "gallery_urls" | "social_links" | "posts">
 type Flag = "published" | "show_courses" | "show_faq"
 const MAX_BYTES = 4 * 1024 * 1024
 
@@ -162,7 +162,96 @@ function ImagesCard({ space, data }: { space: PresentationSpace; data: Presentat
   )
 }
 
+function LinksEditor(props: { items: SocialLink[]; onChange: (v: SocialLink[]) => void; max: number }) {
+  const { items, onChange, max } = props
+  const upd = (i: number, k: keyof SocialLink, v: string) => onChange(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)))
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d
+    if (j < 0 || j >= items.length) return
+    const next = [...items]
+    ;[next[i], next[j]] = [next[j], next[i]]
+    onChange(next)
+  }
+  return (
+    <div className="space-y-3">
+      {items.length === 0 && <p className="text-sm text-muted">Aucun lien : la section sera masquée sur la page.</p>}
+      {items.map((it, i) => (
+        <div key={i} className="rounded-lg border border-line p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-xs font-bold text-muted">#{i + 1}</span>
+            <div className="flex gap-1.5">
+              <button type="button" aria-label="Monter" disabled={i === 0} onClick={() => move(i, -1)} className={btnMini}>↑</button>
+              <button type="button" aria-label="Descendre" disabled={i === items.length - 1} onClick={() => move(i, 1)} className={btnMini}>↓</button>
+              <button type="button" aria-label="Supprimer" onClick={() => onChange(items.filter((_, j) => j !== i))} className={`${btnMini} text-danger`}>✕</button>
+            </div>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <Txt label="Nom affiché" value={it.label} max={40} placeholder="Facebook, Instagram..." onChange={(v) => upd(i, "label", v)} />
+            <Txt label="URL" value={it.url} max={500} placeholder="https://" onChange={(v) => upd(i, "url", v)} />
+          </div>
+        </div>
+      ))}
+      {items.length < max && (
+        <button type="button" className={btnGhost} onClick={() => onChange([...items, { label: "", url: "" }])}>
+          Ajouter un lien
+        </button>
+      )}
+    </div>
+  )
+}
+
+function PostsEditor(props: { items: PPost[]; onChange: (v: PPost[]) => void; max: number }) {
+  const { items, onChange, max } = props
+  const upd = (i: number, k: keyof PPost, v: string) => onChange(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)))
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d
+    if (j < 0 || j >= items.length) return
+    const next = [...items]
+    ;[next[i], next[j]] = [next[j], next[i]]
+    onChange(next)
+  }
+  return (
+    <div className="space-y-3">
+      {items.length === 0 && <p className="text-sm text-muted">Aucune actualité : la section sera masquée sur la page.</p>}
+      {items.map((it, i) => (
+        <div key={i} className="rounded-lg border border-line p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-xs font-bold text-muted">#{i + 1}</span>
+            <div className="flex gap-1.5">
+              <button type="button" aria-label="Monter" disabled={i === 0} onClick={() => move(i, -1)} className={btnMini}>↑</button>
+              <button type="button" aria-label="Descendre" disabled={i === items.length - 1} onClick={() => move(i, 1)} className={btnMini}>↓</button>
+              <button type="button" aria-label="Supprimer" onClick={() => onChange(items.filter((_, j) => j !== i))} className={`${btnMini} text-danger`}>✕</button>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="grid gap-3 md:grid-cols-3">
+              <label className="block text-sm font-medium">
+                Date
+                <input type="date" value={it.date} onChange={(e) => upd(i, "date", e.target.value)} className={inputClass} />
+              </label>
+              <Txt label="Titre (FR)" value={it.title_fr} max={120} onChange={(v) => upd(i, "title_fr", v)} />
+              <Txt label="Title (EN)" value={it.title_en} max={120} onChange={(v) => upd(i, "title_en", v)} />
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              <Txt label="Texte (FR)" rows={4} value={it.text_fr} max={2000} onChange={(v) => upd(i, "text_fr", v)} />
+              <Txt label="Text (EN)" rows={4} value={it.text_en} max={2000} onChange={(v) => upd(i, "text_en", v)} />
+            </div>
+          </div>
+        </div>
+      ))}
+      {items.length < max && (
+        <button type="button" className={btnGhost}
+          onClick={() => onChange([...items, { date: "", title_fr: "", title_en: "", text_fr: "", text_en: "" }])}>
+          Ajouter une actualité
+        </button>
+      )}
+    </div>
+  )
+}
+
 const clean = (list: PItem[]) => list.filter((it) => it.title_fr.trim() !== "" || it.text_fr.trim() !== "")
+const cleanLinks = (list: SocialLink[]) => list.filter((l) => l.label.trim() !== "" && l.url.trim() !== "")
+const cleanPosts = (list: PPost[]) => list.filter((p) => p.title_fr.trim() !== "" || p.text_fr.trim() !== "")
 
 function Editor({ space, initial, data }: { space: PresentationSpace; initial: PresentationContent; data: PresentationContent }) {
   const qc = useQueryClient()
@@ -172,7 +261,13 @@ function Editor({ space, initial, data }: { space: PresentationSpace; initial: P
   const flag = (k: Flag) => (v: boolean) => setF((s) => ({ ...s, [k]: v }))
 
   const save = useMutation({
-    mutationFn: () => presentationApi.adminSave(space, { ...f, steps: clean(f.steps), advantages: clean(f.advantages) }),
+    mutationFn: () => presentationApi.adminSave(space, {
+      ...f,
+      steps: clean(f.steps),
+      advantages: clean(f.advantages),
+      social_links: cleanLinks(f.social_links),
+      posts: cleanPosts(f.posts),
+    }),
     onSuccess: () => {
       toast.success("Page enregistrée.")
       setError(null)
@@ -209,10 +304,12 @@ function Editor({ space, initial, data }: { space: PresentationSpace; initial: P
           {space === "formation" && check("Afficher les formations du catalogue (cartes avec image)", "show_courses")}
         </Card>
 
-        <Card title="Bandeau d'accueil" hint="Titre et sous-titre en grand, sur l'image du bandeau.">
+        <Card title="Bandeau d'accueil" hint="Titre, slogan et sous-titre en grand, sur l'image du bandeau.">
           <div className="grid gap-3 md:grid-cols-2">
             <Txt label="Titre (FR)" value={f.hero_title_fr} max={120} onChange={text("hero_title_fr")} />
             <Txt label="Title (EN)" value={f.hero_title_en} max={120} onChange={text("hero_title_en")} />
+            <Txt label="Slogan (FR)" value={f.slogan_fr} max={200} placeholder="Ex. Spécialisé dans les formations certifiantes..." onChange={text("slogan_fr")} />
+            <Txt label="Slogan (EN)" value={f.slogan_en} max={200} onChange={text("slogan_en")} />
             <Txt label="Sous-titre (FR)" rows={2} value={f.hero_subtitle_fr} max={300} onChange={text("hero_subtitle_fr")} />
             <Txt label="Subtitle (EN)" rows={2} value={f.hero_subtitle_en} max={300} onChange={text("hero_subtitle_en")} />
           </div>
@@ -251,6 +348,14 @@ function Editor({ space, initial, data }: { space: PresentationSpace; initial: P
             <Txt label="Téléphone" value={f.contact_phone} max={30} onChange={text("contact_phone")} />
             <Txt label="E-mail" value={f.contact_email} max={255} onChange={text("contact_email")} />
           </div>
+        </Card>
+
+        <Card title="Réseaux sociaux" hint="Liens affichés en bas de page (Facebook, Instagram, LinkedIn...), 6 au maximum.">
+          <LinksEditor items={f.social_links} max={6} onChange={(v) => setF((s) => ({ ...s, social_links: v }))} />
+        </Card>
+
+        <Card title="Actualités" hint="Annonces et nouvelles de la page, 20 au maximum. Triées par date sur le site, les plus récentes d'abord.">
+          <PostsEditor items={f.posts} max={20} onChange={(v) => setF((s) => ({ ...s, posts: v }))} />
         </Card>
 
         {error && <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}

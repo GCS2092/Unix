@@ -85,14 +85,18 @@ export default function PresentationPage({ space }: { space: PresentationSpace }
   const c = page.data
   const aboutQ = useQuery({ queryKey: ["about"], queryFn: async () => (await aboutApi.get()).data.data, enabled: home, retry: false, staleTime: 60_000 })
   const shopQ = usePublicShop()
-  const socials = home
-    ? [
-        { key: "facebook", label: "Facebook", url: shopQ.data?.social_facebook ?? "" },
-        { key: "instagram", label: "Instagram", url: shopQ.data?.social_instagram ?? "" },
-        { key: "tiktok", label: "TikTok", url: shopQ.data?.social_tiktok ?? "" },
-        ...EXTRA_LINKS.map((l) => ({ key: l.key as string, label: l.label, url: aboutQ.data?.[l.key] ?? "" })),
-      ].filter((x) => x.url && isHttp(x.url))
-    : []
+  const socials = [
+    ...(home
+      ? [
+          { key: "facebook", label: "Facebook", url: shopQ.data?.social_facebook ?? "" },
+          { key: "instagram", label: "Instagram", url: shopQ.data?.social_instagram ?? "" },
+          { key: "tiktok", label: "TikTok", url: shopQ.data?.social_tiktok ?? "" },
+          ...EXTRA_LINKS.map((l) => ({ key: l.key as string, label: l.label, url: aboutQ.data?.[l.key] ?? "" })),
+        ]
+      : []),
+    ...(c?.social_links ?? []).map((l, i) => ({ key: `page-${i}`, label: l.label || l.url, url: l.url })),
+  ]
+    .filter((x, i, arr) => isHttp(x.url) && arr.findIndex((y) => y.url === x.url) === i)
 
   // Images réelles pour les cartes de la page d'accueil (si aucune image d'en-tête n'est définie)
   const shopPics = useQuery({
@@ -160,6 +164,12 @@ export default function PresentationPage({ space }: { space: PresentationSpace }
   const courseRows = (courses.data ?? []).slice(0, 9)
   const story = pick(c.intro_fr, c.intro_en)
   const storyTitle = pick(c.intro_title_fr, c.intro_title_en) || tx("Notre histoire", "Our story")
+  const postRows = [...c.posts].sort((a, b) => b.date.localeCompare(a.date))
+  const fmtDate = (d: string) => {
+    if (!d) return ""
+    const dt = new Date(`${d}T00:00:00`)
+    return Number.isNaN(dt.getTime()) ? d : dt.toLocaleDateString(en ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })
+  }
 
   const btn = "inline-flex min-h-[44px] items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold transition active:scale-95"
 
@@ -187,6 +197,9 @@ export default function PresentationPage({ space }: { space: PresentationSpace }
         {c.hero_image_url && <div className="absolute inset-0 bg-black/55" aria-hidden="true" />}
         <div className="relative mx-auto max-w-4xl space-y-5 px-4 py-16 text-center sm:py-24">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{pick(c.hero_title_fr, c.hero_title_en) || (home ? tx("Bienvenue", "Welcome") : shop ? tx("Notre boutique", "Our shop") : tx("Nos formations", "Our courses"))}</h1>
+          {(c.slogan_fr || c.slogan_en) && (
+            <p className="mx-auto max-w-xl text-sm font-medium text-white/80 sm:text-base">{pick(c.slogan_fr, c.slogan_en)}</p>
+          )}
           {(c.hero_subtitle_fr || c.hero_subtitle_en) && (
             <p className="mx-auto max-w-xl text-base text-white/90 sm:text-lg">{pick(c.hero_subtitle_fr, c.hero_subtitle_en)}</p>
           )}
@@ -270,6 +283,26 @@ export default function PresentationPage({ space }: { space: PresentationSpace }
           <section className="space-y-4">
             <Title>{home ? tx("Nos valeurs", "Our values") : tx("Pourquoi nous choisir", "Why choose us")}</Title>
             <Items list={c.advantages} pick={pick} />
+          </section>
+        )}
+
+        {postRows.length > 0 && (
+          <section className="space-y-4">
+            <Title>{tx("Actualités", "News")}</Title>
+            <div className="grid gap-4 md:grid-cols-2">
+              {postRows.map((p, i) => {
+                const date = fmtDate(p.date)
+                const title = pick(p.title_fr, p.title_en)
+                const text = pick(p.text_fr, p.text_en)
+                return (
+                  <article key={i} className="space-y-2 rounded-card border border-line bg-surface p-5 shadow-card">
+                    {date && <p className="text-xs font-semibold uppercase tracking-wide text-primary">{date}</p>}
+                    {title && <h3 className="font-semibold">{title}</h3>}
+                    {text && <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{text}</p>}
+                  </article>
+                )
+              })}
+            </div>
           </section>
         )}
 

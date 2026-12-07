@@ -21,10 +21,12 @@ class Presentation extends Model
             'location_hours_fr' => '', 'location_hours_en' => '',
             'location_map_url' => '',
             'contact_phone' => '', 'contact_email' => '',
+            'social_links' => [], 'posts' => [],
             'show_faq' => true,
             'show_courses' => false,
             'intro_title_fr' => '', 'intro_title_en' => '',
             'intro_fr' => '', 'intro_en' => '',
+            'slogan_fr' => '', 'slogan_en' => '',
             'hero_image' => '', 'story_image' => '', 'gallery' => [],
         ];
 
