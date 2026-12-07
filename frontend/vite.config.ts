@@ -93,6 +93,21 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler|use-sync-external-store)[\\/]/ },
+            { name: 'vendor-router', test: /node_modules[\\/]react-router(-dom)?[\\/]/ },
+            { name: 'vendor-query', test: /node_modules[\\/]@tanstack[\\/]/ },
+            { name: 'vendor-i18n', test: /node_modules[\\/](i18next|react-i18next|i18next-browser-languagedetector)[\\/]/ },
+            { name: 'vendor-misc', test: /node_modules[\\/](axios|zustand|lucide-react)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   server: {
     host: true,
     allowedHosts: ['.trycloudflare.com'],
