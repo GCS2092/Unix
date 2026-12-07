@@ -42,6 +42,19 @@ Render n'a pas de runtime PHP : le Dockerfile a la racine construit l'API (docke
 Base de donnees : DB_CONNECTION=pgsql et DB_URL=<Internal Database URL de la base PostgreSQL Render>. Verifier les limites du plan gratuit de la base.
 Creer le service Render en choisissant Docker, branche a deployer = celle qui contient ces fichiers.
 
+## 3bis. Render : worker et taches planifiees (OBLIGATOIRE)
+QUEUE_CONNECTION=database + notifications en file + 7 commandes planifiees (expiration des
+reservations de stock chaque minute, relances e-mails, rappels live) : sans ce service, les
+e-mails ne partent jamais et le stock reste bloque.
+1. Render > New > Background Worker, meme repo et meme branche, meme Dockerfile.
+2. Start Command : `sh docker/worker-start.sh`  (queue:work + schedule:work dans un seul service)
+3. Variables d'environnement : les memes que le service web.
+4. Prevoir un plan payant (~7 $/mois) : le worker gratuit n'existe pas et le web gratuit
+dort apres inactivité (cold start ~30 s) — desconseille des qu'il y a de vrais clients.
+
+Coût indicatif pour demarrer en prod : Web Starter ~7 $ + Worker ~7 $ + PostgreSQL Basic ~7 $
++ Vercel Pro ~20 $ (usage commercial) ≈ 40 $/mois.
+
 ## 4. Vercel (site React)
 Root Directory : frontend. Build : npm run build. Sortie : dist.
 frontend/vercel.json relaie /api, /sanctum, /storage et /p vers Render, puis renvoie le reste vers index.html. Remplacer REMPLACE-API.onrender.com par l'adresse du service Render (sans https://), puis redeployer.
