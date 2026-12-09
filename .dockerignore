@@ -3,6 +3,7 @@
 node_modules
 frontend
 vendor
+public/storage
 .env
 .env.*
 !.env.example

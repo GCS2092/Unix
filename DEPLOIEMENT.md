@@ -53,28 +53,34 @@ MAIL_FROM_ADDRESS=<la meme adresse Gmail>, MAIL_FROM_NAME=BETCC.
 Limites : ~500 e-mails/jour, expediteur @gmail.com (moins professionnel), mot de passe
 d'application a regenerer si le compte change.
 
-## 3. Render (API Laravel)
-Variables : APP_ENV=production, APP_DEBUG=false, APP_KEY (php artisan key:generate --show),
-APP_URL=https://<ton-site>.vercel.app (adresse PUBLIQUE : Vercel relaie /api vers Render), FRONTEND_URL=la meme adresse, SANCTUM_STATEFUL_DOMAINS=<ton-site>.vercel.app, SESSION_SECURE_COOKIE=true,
-base de donnees, puis les cles R2 et Resend ci-dessus.
+## 3. Render (API Laravel) — Blueprint
+Le fichier `render.yaml` a la racine cree automatiquement :
+- le Web Service `unix-api` (Docker, health check `/up`) ;
+- le Background Worker `unix-worker` (`dockerCommand: sh docker/worker-start.sh`) ;
+- la base PostgreSQL `unix-postgres` (plan `0.1c-256mb`, a adapter selon le trafic) ;
+- un env var group `unix-shared` partage par les deux services.
+
+Etapes :
+1. Render > New > Blueprint, selectionner le depot Git contenant `render.yaml`.
+2. Renseigner les valeurs marquees `sync: false` (APP_KEY, RESEND_API_KEY, cles R2, CinetPay, LiveKit, Bunny Stream, Anthropic, etc.).
+3. Generer APP_KEY avec `php artisan key:generate --show`.
+4. Remplacer `REPLACE-WITH-YOUR-VERCEL-DOMAIN` par le domaine Vercel dans APP_URL, FRONTEND_URL, SESSION_DOMAIN et SANCTUM_STATEFUL_DOMAINS.
+5. Une fois le Web Service deploye, recuperer son URL `https://unix-api.onrender.com` et la coller dans `frontend/vercel.json` a la place de `REMPLACE-API.onrender.com`, puis redeployer Vercel.
+
+Variables principales gerees par le Blueprint : APP_ENV=production, APP_DEBUG=false, APP_LOCALE=fr, QUEUE_CONNECTION=database, MAIL_MAILER=resend, PAYMENT_DRIVER=fake, FILESYSTEM_DISK=local.
 APP_URL doit etre exacte : elle sert aux liens des e-mails et aux adresses des images.
-CORS : inutile tant que Vercel relaie l'API (meme origine). Sinon, CORS_ALLOWED_ORIGINS=https://<ton-site>.vercel.app.
+CORS : inutile tant que Vercel relaie l'API (meme origine). Sinon, ajouter CORS_ALLOWED_ORIGINS=https://<ton-site>.vercel.app dans le groupe unix-shared.
 Render n'a pas de runtime PHP : le Dockerfile a la racine construit l'API (docker/start.sh lance les migrations, puis Apache sur le port de Render).
-Base de donnees : DB_CONNECTION=pgsql et DB_URL=<Internal Database URL de la base PostgreSQL Render>. Verifier les limites du plan gratuit de la base.
-Creer le service Render en choisissant Docker, branche a deployer = celle qui contient ces fichiers.
 
-## 3bis. Render : worker et taches planifiees (OBLIGATOIRE)
-QUEUE_CONNECTION=database + notifications en file + 7 commandes planifiees (expiration des
-reservations de stock chaque minute, relances e-mails, rappels live) : sans ce service, les
-e-mails ne partent jamais et le stock reste bloque.
-1. Render > New > Background Worker, meme repo et meme branche, meme Dockerfile.
-2. Start Command : `sh docker/worker-start.sh`  (queue:work + schedule:work dans un seul service)
-3. Variables d'environnement : les memes que le service web.
-4. Prevoir un plan payant (~7 $/mois) : le worker gratuit n'existe pas et le web gratuit
-dort apres inactivité (cold start ~30 s) — desconseille des qu'il y a de vrais clients.
+## 3bis. Render : worker et taches planifiees
+Le Blueprint inclut deja le worker. Il execute `queue:work` et `schedule:work` dans un seul service :
+- expiration des reservations de stock chaque minute ;
+- relances e-mails ;
+- rappels live.
+Sans ce service, les e-mails ne partent jamais et le stock reste bloque. Le plan `starter` est requis (pas de worker gratuit).
 
-Coût indicatif pour demarrer en prod : Web Starter ~7 $ + Worker ~7 $ + PostgreSQL Basic ~7 $
-+ Vercel Pro ~20 $ (usage commercial) ≈ 40 $/mois.
+Coût indicatif pour demarrer en prod : Web Starter ~7 $ + Worker Starter ~7 $ + PostgreSQL 0.1c-256mb ~6 $
++ Vercel Pro ~20 $ (usage commercial) ≈ 40 $/mois. La base PostgreSQL `free` expire apres 30 jours : ne pas l'utiliser pour un site en production.
 
 ## 4. Vercel (site React)
 Root Directory : frontend. Build : npm run build. Sortie : dist.

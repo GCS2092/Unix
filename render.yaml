@@ -1,0 +1,111 @@
+services:
+  - type: web
+    name: unix-api
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    branch: master
+    healthCheckPath: /up
+    envVars:
+      - fromGroup: unix-shared
+      - key: DB_URL
+        fromDatabase:
+          name: unix-postgres
+          property: connectionString
+
+  - type: worker
+    name: unix-worker
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    branch: master
+    dockerCommand: sh docker/worker-start.sh
+    envVars:
+      - fromGroup: unix-shared
+      - key: DB_URL
+        fromDatabase:
+          name: unix-postgres
+          property: connectionString
+
+envVarGroups:
+  - name: unix-shared
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_NAME
+        value: Unix
+      - key: APP_URL
+        value: https://REPLACE-WITH-YOUR-VERCEL-DOMAIN
+      - key: APP_LOCALE
+        value: fr
+      - key: APP_FALLBACK_LOCALE
+        value: en
+      - key: FRONTEND_URL
+        value: https://REPLACE-WITH-YOUR-VERCEL-DOMAIN
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_DOMAIN
+        value: REPLACE-WITH-YOUR-VERCEL-DOMAIN
+      - key: SANCTUM_STATEFUL_DOMAINS
+        value: REPLACE-WITH-YOUR-VERCEL-DOMAIN
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: MAIL_MAILER
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: Unix
+      - key: PAYMENT_DRIVER
+        value: fake
+      - key: CINETPAY_API_KEY
+        sync: false
+      - key: CINETPAY_SITE_ID
+        sync: false
+      - key: CINETPAY_MODE
+        value: TEST
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: BUNNY_STREAM_API_KEY
+        sync: false
+      - key: BUNNY_STREAM_LIBRARY_ID
+        sync: false
+      - key: BUNNY_STREAM_SECURITY_KEY
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ENDPOINT
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AI_MAPPING_PROVIDER
+        value: anthropic
+      - key: AI_MAPPING_MODEL
+        value: claude-sonnet-5-5
+
+databases:
+  - name: unix-postgres
+    databaseName: unix
+    user: unix
+    plan: 0.1c-256mb
+    region: frankfurt
+    postgresMajorVersion: "18"
+    ipAllowList: []
