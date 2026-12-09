@@ -10,7 +10,6 @@ use App\Services\ProductImporter;
 use App\Support\Import\ImportRegistry;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
 
@@ -38,7 +37,14 @@ class RunImportJob implements ShouldQueue
             $o = $run->options ?? [];
             $dry = (bool) ($o['dry_run'] ?? false);
             $admin = $run->user_id ? User::query()->find($run->user_id) : null;
-            $abs = Storage::disk('local')->path($run->path);
+            $disk = \App\Support\FileStorage::privateDisk();
+            // Les importeurs attendent un chemin local : on telecharge le fichier
+            // (disque prive : R2 en prod, local en dev) dans un temporaire.
+            $tmp = tempnam(sys_get_temp_dir(), 'imp').'.'.$run->ext;
+            if (file_put_contents($tmp, (string) $disk->get($run->path)) === false) {
+                throw new RuntimeException('Impossible de lire le fichier d\'import.');
+            }
+            $abs = $tmp;
             $common = [
                 'mode' => (string) ($o['mode'] ?? 'both'),
                 'mapping' => $o['mapping'] ?? null,
@@ -73,7 +79,10 @@ class RunImportJob implements ShouldQueue
             report($e);
             $run->update(['status' => 'failed', 'error' => 'Erreur inattendue pendant l\'import. Aucune donnée n\'a été perdue : réessayez ou contactez l\'administrateur.', 'finished_at' => now()]);
         } finally {
-            Storage::disk('local')->delete($run->path);
+            \App\Support\FileStorage::deletePrivate((string) $run->path);
+            if (isset($tmp) && is_file($tmp)) {
+                @unlink($tmp);
+            }
         }
     }
 }

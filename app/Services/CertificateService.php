@@ -246,28 +246,6 @@ class CertificateService
 
     private function disk(): string
     {
-        $preferred = config('filesystems.default');
-
-        if ($preferred !== 'r2') {
-            return 'local';
-        }
-
-        if ($this->isR2Configured()) {
-            return 'r2';
-        }
-
-        Log::warning('Disque R2 configure par defaut mais credentials manquants, repli sur le stockage local.');
-
-        return 'local';
-    }
-
-    private function isR2Configured(): bool
-    {
-        $disk = config('filesystems.disks.r2', []);
-
-        return filled($disk['key'] ?? null)
-            && filled($disk['secret'] ?? null)
-            && filled($disk['bucket'] ?? null)
-            && filled($disk['endpoint'] ?? null);
+        return \App\Support\FileStorage::privateDiskName();
     }
 }

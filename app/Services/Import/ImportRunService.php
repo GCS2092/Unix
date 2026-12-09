@@ -6,7 +6,6 @@ use App\Jobs\RunImportJob;
 use App\Models\ImportRun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -28,7 +27,7 @@ final class ImportRunService
         if ($h === false) {
             throw ValidationException::withMessages(['file' => 'Fichier illisible.']);
         }
-        Storage::disk('local')->put($rel, $h);
+        \App\Support\FileStorage::privateDisk()->put($rel, $h);
         fclose($h);
 
         $run = ImportRun::query()->create([

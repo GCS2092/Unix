@@ -10,7 +10,6 @@ use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -150,7 +149,7 @@ class ProductController extends Controller
         ]);
 
         if (! empty($validated['image_link']) && $product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
+            \App\Support\FileStorage::deletePublic($product->image_path, $product->image_disk);
             $validated['image_path'] = null;
         }
 
@@ -245,7 +244,7 @@ class ProductController extends Controller
         ]);
 
         if ($product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
+            \App\Support\FileStorage::deletePublic($product->image_path, $product->image_disk);
         }
 
         $path = \App\Support\ImageProcessor::store($request->file('image'), 'products');
@@ -259,7 +258,7 @@ class ProductController extends Controller
         $this->authorize('update', $product);
 
         if ($product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
+            \App\Support\FileStorage::deletePublic($product->image_path, $product->image_disk);
         }
 
         $product->update(['image_path' => null, 'image_link' => null]);
@@ -294,7 +293,7 @@ class ProductController extends Controller
         abort_unless($image->product_id === $product->id, 404);
 
         if ($image->path) {
-            Storage::disk('public')->delete($image->path);
+            \App\Support\FileStorage::deletePublic($image->path, $image->disk);
         }
 
         $image->delete();
@@ -367,12 +366,12 @@ class ProductController extends Controller
         }
 
         if ($product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
+            \App\Support\FileStorage::deletePublic($product->image_path, $product->image_disk);
         }
 
         foreach ($product->images as $image) {
             if ($image->path) {
-                Storage::disk('public')->delete($image->path);
+                \App\Support\FileStorage::deletePublic($image->path, $image->disk);
             }
         }
 

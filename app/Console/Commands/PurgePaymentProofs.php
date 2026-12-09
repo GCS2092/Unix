@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\Order;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
 
 class PurgePaymentProofs extends Command
 {
@@ -29,7 +28,7 @@ class PurgePaymentProofs extends Command
             ->where(fn ($q) => $q->whereNull('payment_proof_at')->orWhere('payment_proof_at', '<', $cutoff))
             ->chunkById(100, function ($orders) use (&$count): void {
                 foreach ($orders as $order) {
-                    Storage::disk('local')->delete((string) $order->payment_proof_path);
+                    \App\Support\FileStorage::deletePrivate((string) $order->payment_proof_path);
                     $order->forceFill(['payment_proof_path' => null, 'payment_proof_at' => null])->save();
                     $count++;
                 }

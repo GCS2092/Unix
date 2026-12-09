@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Support\ImageProcessor;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class ProductImage extends Model
 {
@@ -20,7 +19,7 @@ class ProductImage extends Model
     public function url(): ?string
     {
         if ($this->path) {
-            return Storage::disk($this->disk ?: 'public')->url($this->path);
+            return \App\Support\FileStorage::publicUrl($this->path, $this->disk);
         }
 
         return $this->link ?: null;
@@ -30,7 +29,7 @@ class ProductImage extends Model
     public function thumbUrl(): ?string
     {
         if ($this->path && ($t = ImageProcessor::thumbPath($this->path))) {
-            return Storage::disk($this->disk ?: 'public')->url($t);
+            return \App\Support\FileStorage::publicUrl($t, $this->disk);
         }
 
         return $this->url();

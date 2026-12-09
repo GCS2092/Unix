@@ -37,6 +37,12 @@
         <env name="BUNNY_STREAM_LIBRARY_ID" value=""/>
         <env name="BUNNY_STREAM_SECURITY_KEY" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
+        <env name="R2_ACCESS_KEY_ID" value=""/>
+        <env name="R2_SECRET_ACCESS_KEY" value=""/>
+        <env name="R2_BUCKET" value=""/>
+        <env name="R2_PUBLIC_BUCKET" value=""/>
+        <env name="R2_ENDPOINT" value=""/>
+        <env name="R2_PUBLIC_URL" value=""/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>

@@ -78,14 +78,14 @@ class PaymentClaimController extends Controller
                 $oldProof = null;
                 if ($request->hasFile('proof')) {
                     $oldProof = $locked->payment_proof_path;
-                    $updates['payment_proof_path'] = $request->file('proof')->store('payment-proofs/'.$locked->id, 'local');
+                    $updates['payment_proof_path'] = \App\Support\FileStorage::storePrivate($request->file('proof'), 'payment-proofs/'.$locked->id);
                     $updates['payment_proof_at'] = now();
                 }
 
                 $locked->update($updates);
 
                 if ($oldProof) {
-                    \Illuminate\Support\Facades\Storage::disk('local')->delete((string) $oldProof);
+                    \App\Support\FileStorage::deletePrivate((string) $oldProof);
                 }
             });
         } catch (\RuntimeException $e) {

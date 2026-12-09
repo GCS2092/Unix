@@ -44,7 +44,7 @@ class AboutSettingsController extends Controller
         abort_unless(in_array($slot, AboutSettings::BANNERS, true), 404);
         $request->validate(['image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']]);
 
-        $about->replaceBanner($slot, $request->file('image')->store('banners', 'public'));
+        $about->replaceBanner($slot, \App\Support\FileStorage::storePublic($request->file('image'), 'banners'));
         $activity->log($request->user(), 'settings.about_banner_updated', null, ['slot' => $slot]);
 
         return response()->json(['data' => $about->all(true)]);
@@ -78,7 +78,7 @@ class AboutSettingsController extends Controller
 
         abort_if($about->galleryCount($section) >= AboutSettings::MAX_GALLERY, 422, 'Maximum 3 images par section.');
 
-        $about->addGalleryImage($section, $request->file('image')->store('about', 'public'));
+        $about->addGalleryImage($section, \App\Support\FileStorage::storePublic($request->file('image'), 'about'));
         $activity->log($request->user(), 'settings.about_gallery_added', null, ['section' => $section]);
 
         return response()->json(['data' => $about->all(true)]);

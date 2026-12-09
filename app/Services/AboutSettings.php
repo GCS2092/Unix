@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Setting;
-use Illuminate\Support\Facades\Storage;
 
 /** Page "A propos" : textes, liens, bannieres et galeries (avec etat masque), stockes dans settings. */
 class AboutSettings
@@ -21,7 +20,7 @@ class AboutSettings
 
     private function url(string $path): string
     {
-        return Storage::disk('public')->url($path);
+        return \App\Support\FileStorage::publicUrl($path) ?? '';
     }
 
     /** @return array<int, array{path: string, hidden: bool}> */
@@ -113,7 +112,7 @@ class AboutSettings
     {
         $old = (string) Setting::where('key', "about.banner_$slot")->value('value');
         if ($old !== '') {
-            Storage::disk('public')->delete($old);
+            \App\Support\FileStorage::deletePublic($old);
         }
     }
 
@@ -145,7 +144,7 @@ class AboutSettings
         if (! isset($items[$index])) {
             return;
         }
-        Storage::disk('public')->delete($items[$index]['path']);
+        \App\Support\FileStorage::deletePublic($items[$index]['path']);
         unset($items[$index]);
         $this->saveItems($section, $items);
     }

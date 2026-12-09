@@ -176,7 +176,7 @@ class Product extends Model
     public function imageUrl(): ?string
     {
         if ($this->image_path) {
-            return \Illuminate\Support\Facades\Storage::disk($this->image_disk ?: 'public')->url($this->image_path);
+            return \App\Support\FileStorage::publicUrl($this->image_path, $this->image_disk);
         }
 
         return $this->image_link ?: null;
@@ -206,7 +206,7 @@ class Product extends Model
     public function thumbUrl(): ?string
     {
         if ($this->image_path && ($t = \App\Support\ImageProcessor::thumbPath($this->image_path))) {
-            return \Illuminate\Support\Facades\Storage::disk($this->image_disk ?: 'public')->url($t);
+            return \App\Support\FileStorage::publicUrl($t, $this->image_disk);
         }
 
         return $this->imageUrl();

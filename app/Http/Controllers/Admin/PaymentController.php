@@ -215,7 +215,7 @@ class PaymentController extends Controller
                 $previousReference = $locked->payment_claimed_reference;
 
                 if ($locked->payment_proof_path) {
-                    \Illuminate\Support\Facades\Storage::disk('local')->delete((string) $locked->payment_proof_path);
+                    \App\Support\FileStorage::deletePrivate((string) $locked->payment_proof_path);
                 }
 
                 $locked->forceFill([
@@ -330,7 +330,7 @@ class PaymentController extends Controller
         $this->authorize('manage', Order::class);
 
         $path = (string) $order->getAttribute('payment_proof_path');
-        $disk = \Illuminate\Support\Facades\Storage::disk('local');
+        $disk = \App\Support\FileStorage::privateDisk();
         abort_unless($path !== '' && $disk->exists($path), 404);
 
         try {
