@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: starter
     region: frankfurt
-    branch: master
+    branch: main
     healthCheckPath: /up
     envVars:
       - fromGroup: unix-shared
@@ -18,7 +18,7 @@ services:
     runtime: docker
     plan: starter
     region: frankfurt
-    branch: master
+    branch: main
     dockerCommand: sh docker/worker-start.sh
     envVars:
       - fromGroup: unix-shared
